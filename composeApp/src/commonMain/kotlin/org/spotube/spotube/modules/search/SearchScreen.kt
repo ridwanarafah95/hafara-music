@@ -17,6 +17,8 @@
 
 package org.spotube.spotube.modules.search
 
+import compose.icons.feathericons.X
+
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
@@ -543,6 +545,9 @@ private fun SearchBar(
         }
     }
 
+    // Hafara: an "X" on the right clears the whole query; it only shows when there is text.
+    val hasText = searchState.text.isNotEmpty()
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
     MillenniumAutocomplete(
         state = searchState,
         suggestions = recentSearchSuggestions,
@@ -590,6 +595,22 @@ private fun SearchBar(
             null
         }
     )
+    if (hasText) {
+        org.spotube.millennium.composables.MillenniumIconButton(
+            onClick = { searchState.edit { replace(0, length, "") } },
+            style = org.spotube.millennium.composables.MillenniumIconButtonStyle.Quiet,
+            modifier = Modifier
+                .align(androidx.compose.ui.Alignment.CenterEnd)
+                .padding(end = 22.dp, bottom = 8.dp)
+                .size(36.dp)) {
+            MillenniumIcon(
+                imageVector = compose.icons.FeatherIcons.X,
+                contentDescription = "Hapus",
+                modifier = Modifier.size(18.dp),
+                tint = AppTheme.colors.onSurfaceVariant)
+        }
+    }
+    }
 }
 
 @Composable
