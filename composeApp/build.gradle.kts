@@ -47,12 +47,12 @@ plugins {
 }
 
 val bundleId = "org.spotube.spotube"
-val version = "6.0.0"
+val version = "1.9.0" // Hafara Music version (fork of Spotube 6.0.0)
 // Set to N to release <version>-beta.N (same app id, icons and name as stable); null for a plain stable release.
 // Installer metadata (packageVersion) must stay numeric, so it keeps using plain `version`.
 val betaNumber: Int? = null
 // Betas share the stable app id, so bump this for every beta: Android only updates to a higher versionCode.
-val buildNumber = 47
+val buildNumber = 48
 // Desktop icon channel; Android picks its icons via the stable/nightly product flavor. Use -Pnightly=true.
 val isNightly = providers.gradleProperty("nightly").map { it.toBoolean() }.getOrElse(false)
 val desktopIconDir = if (isNightly) "icons/nightly" else "icons/stable"
@@ -73,7 +73,7 @@ val isProductionBuild = providers.gradleProperty("production").map { it.toBoolea
 )
 val targetName = "Spotube"
 val homePageUrl = "https://spotube.cc"
-val repositoryUrl = "https://github.com/team-spotube/spotube"
+val repositoryUrl = "https://github.com/ridwanarafah95/hafara-music"
 val appVersionName = if (betaNumber != null) "$version-beta.$betaNumber" else version
 val appBuildNumber = if (isNightly) nightlyBuildNumber else buildNumber
 val appRepositoryUrl = repositoryUrl

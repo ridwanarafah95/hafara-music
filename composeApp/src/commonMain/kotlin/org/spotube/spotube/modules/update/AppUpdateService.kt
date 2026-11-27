@@ -61,20 +61,18 @@ class AppUpdateService(
     }
 
     private suspend fun checkForUpdate() {
-        // Hafara Music fork: upstream GitHub releases are Spotube builds, never offer them here.
-        if (true) return
         try {
             // Read directly from DataStore so the check honors persisted preferences,
             // rather than the repository StateFlow's default value during startup.
             val settings = settingsRepository.getCurrentSettings()
-            if (!settings.autoCheckForUpdates) return
+            // Hafara: always check (the toggle is hidden); RELEASES_API_URL points at the Hafara repo.
 
             val currentVersion = AppReleaseSelector.parseTag(AppBuildInfo.VERSION)
                 ?: return logger.w { "Ignoring update check for invalid app version: ${AppBuildInfo.VERSION}" }
 
             val releases = httpClient.get(AppBuildInfo.RELEASES_API_URL) {
                 header(HttpHeaders.Accept, "application/vnd.github+json")
-                header(HttpHeaders.UserAgent, "Spotube/${AppBuildInfo.VERSION}")
+                header(HttpHeaders.UserAgent, "HafaraMusic/${AppBuildInfo.VERSION}")
             }.body<List<GitHubRelease>>()
 
             val release = AppReleaseSelector.select(currentVersion, releases, settings.ignoredAppUpdateVersion)
