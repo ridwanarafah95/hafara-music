@@ -1131,4 +1131,17 @@
     <string name="media_browser_featured">Featured</string>
     <string name="media_browser_saved_tracks">Saved Tracks</string>
     <string name="media_browser_top_tracks">Top Tracks</string>
+    <string name="hafara_account_section">Spotify account</string>
+    <string name="hafara_account_title">Spotify</string>
+    <string name="hafara_account_signed_in">Signed in. Your library, playlists and recommendations come from this account.</string>
+    <string name="hafara_account_signed_out">Not signed in. Sign in to browse and play music.</string>
+    <string name="hafara_account_logout_confirm">Sign out</string>
+
+    <string name="hafara_login_title">Welcome to Hafara Music</string>
+    <string name="hafara_login_subtitle">Sign in with %1$s once, and your music shows up here.</string>
+    <string name="hafara_login_feature_songs">Millions of songs, albums and podcasts</string>
+    <string name="hafara_login_feature_library">Your playlists and liked songs</string>
+    <string name="hafara_login_feature_lyrics">Synced lyrics while you listen</string>
+    <string name="hafara_login_action">Sign in with %1$s</string>
+    <string name="hafara_login_note">You sign in on the official %1$s page.</string>
 </resources>

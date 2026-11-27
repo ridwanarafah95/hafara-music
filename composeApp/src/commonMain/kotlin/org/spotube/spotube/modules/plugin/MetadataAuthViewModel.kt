@@ -40,7 +40,10 @@ data class MetadataAuthUiState(
     val loginRequired: Boolean = false,
     val pluginName: String? = null,
     /** True while a login started from the prompt is still running. */
-    val isLoggingIn: Boolean = false)
+    val isLoggingIn: Boolean = false,
+    /** Hafara: whether the plugin needs an account at all, and whether the user is signed in. */
+    val requiresAuth: Boolean = false,
+    val isLoggedIn: Boolean = false)
 
 /**
  * Tells screens whether the selected metadata plugin is waiting for a login, so they can show a
@@ -48,22 +51,29 @@ data class MetadataAuthUiState(
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetadataAuthViewModel(
-    private val pluginManager: PluginManager) : ViewModel(), KoinComponent {
+    private val pluginManager: PluginManager,
+    private val webViewController: org.spotube.spotube.core.webview.WebViewController) : ViewModel(), KoinComponent {
     private val logger by injectLogger<MetadataAuthViewModel>()
     private val isLoggingIn = MutableStateFlow(false)
 
     val uiState: StateFlow<MetadataAuthUiState> = combine(
         pluginManager.selectedMetadataPlugin.flatMapLatest { service ->
-            if (service == null) flowOf(false) else loginRequiredFlow(service)
+            if (service == null) flowOf(false to false) else authFlow(service)
         },
         pluginManager.state,
-        isLoggingIn) { loginRequired, managerState, loggingIn ->
+        isLoggingIn) { (requiresAuth, loggedIn), managerState, loggingIn ->
         val name = (managerState as? PluginManagerStates.Data)
             ?.selectedPlugins?.get(PluginAbility.METADATA)?.name
-        MetadataAuthUiState(loginRequired = loginRequired, pluginName = name, isLoggingIn = loggingIn)
+        MetadataAuthUiState(
+            loginRequired = requiresAuth && !loggedIn,
+            pluginName = name,
+            isLoggingIn = loggingIn,
+            requiresAuth = requiresAuth,
+            isLoggedIn = loggedIn)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MetadataAuthUiState())
 
-    private fun loginRequiredFlow(service: org.spotube.spotube.core.zipline.PluginService): Flow<Boolean> = flow {
+    /** Emits (requiresAuth, loggedIn). */
+    private fun authFlow(service: org.spotube.spotube.core.zipline.PluginService): Flow<Pair<Boolean, Boolean>> = flow {
         val requiresAuth = try {
             service.use { coreAPI.requiresAuthentication }
         } catch (e: Exception) {
@@ -71,9 +81,30 @@ class MetadataAuthViewModel(
             false
         }
         if (!requiresAuth) {
-            emit(false)
+            emit(false to false)
         } else {
-            service.loggedInFlow.collect { emit(!it) }
+            service.loggedInFlow.collect { emit(true to it) }
+        }
+    }
+
+    /** Hafara: signs out of the selected metadata plugin (Spotify) and clears its web cookies. */
+    fun logout() {
+        if (isLoggingIn.value) return
+        val service = pluginManager.selectedMetadataPlugin.value ?: return
+        val pluginId = (pluginManager.state.value as? PluginManagerStates.Data)
+            ?.selectedPlugins?.get(PluginAbility.METADATA)?.id
+        val task = pluginManager.launchTask {
+            runCatching { service.use { coreAPI.logout() } }
+                .onFailure { logger.e(it) { "Metadata plugin logout failed" } }
+        }
+        isLoggingIn.value = true
+        viewModelScope.launch {
+            try {
+                if (pluginId != null) runCatching { webViewController.clearData(pluginId) }
+                task.join()
+            } finally {
+                isLoggingIn.update { false }
+            }
         }
     }
 

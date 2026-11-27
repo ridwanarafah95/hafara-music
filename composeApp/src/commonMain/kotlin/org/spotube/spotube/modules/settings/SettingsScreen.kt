@@ -42,6 +42,7 @@ import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import spotube.composeapp.generated.resources.*
+import org.spotube.spotube.modules.settings.sections.accountSection
 import org.spotube.spotube.modules.settings.sections.appearanceSection
 import org.spotube.spotube.modules.settings.sections.cacheSection
 import org.spotube.spotube.modules.settings.sections.desktopSection
@@ -127,7 +128,9 @@ private fun CompactSettingsContent(
                 .widthIn(max = 1280.dp)
                 .align(Alignment.TopCenter),
             contentPadding = contentPadding) {
-            // Hafara: the Spotify plugin is bundled and auto-selected, so "Manage Plugins" is hidden.
+            // Hafara: the Spotify plugin is bundled and auto-selected, so "Manage Plugins" is hidden;
+            // an "Akun Spotify" card handles sign in / sign out instead.
+            accountSection()
             if (settings != null) {
                 languageRegionSection(
                     settings = settings,

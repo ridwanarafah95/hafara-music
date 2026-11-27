@@ -917,4 +917,17 @@
     <string name="media_browser_featured">Unggulan</string>
     <string name="media_browser_saved_tracks">Lagu Tersimpan</string>
     <string name="media_browser_top_tracks">Lagu Teratas</string>
+    <string name="hafara_account_section">Akun Spotify</string>
+    <string name="hafara_account_title">Spotify</string>
+    <string name="hafara_account_signed_in">Sudah masuk. Koleksi, playlist, dan rekomendasi diambil dari akun ini.</string>
+    <string name="hafara_account_signed_out">Belum masuk. Masuk untuk menjelajah dan memutar musik.</string>
+    <string name="hafara_account_logout_confirm">Keluar</string>
+
+    <string name="hafara_login_title">Selamat datang di Hafara Music</string>
+    <string name="hafara_login_subtitle">Masuk dengan %1$s sekali saja, lalu musikmu langsung muncul di sini.</string>
+    <string name="hafara_login_feature_songs">Jutaan lagu, album, dan podcast</string>
+    <string name="hafara_login_feature_library">Playlist dan lagu yang kamu sukai</string>
+    <string name="hafara_login_feature_lyrics">Lirik mengikuti lagu yang diputar</string>
+    <string name="hafara_login_action">Masuk dengan %1$s</string>
+    <string name="hafara_login_note">Login dilakukan di halaman resmi %1$s.</string>
 </resources>
