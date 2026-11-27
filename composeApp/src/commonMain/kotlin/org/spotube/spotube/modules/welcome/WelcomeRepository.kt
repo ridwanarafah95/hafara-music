@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+private const val HAFARA_SKIP_ONBOARDING = true
+
 /**
  * Owns whether the Welcome/Onboarding flow should be the app's start destination.
  *
@@ -71,6 +73,9 @@ class WelcomeRepository(private val database: Database) {
         onboardingCompleted,
         sessionDismissed) { completed, dismissed ->
         when {
+            // Hafara: the Spotify plugin is bundled, so the Spotube welcome tour (support,
+            // plugin setup) is skipped; the app opens straight on Home.
+            HAFARA_SKIP_ONBOARDING -> false
             dismissed -> false
             DebugConfig.FORCE_SHOW_ONBOARDING -> true
             else -> !(completed ?: database.isExistingInstall)
@@ -78,7 +83,7 @@ class WelcomeRepository(private val database: Database) {
     }.stateIn(
         scope = scope,
         started = SharingStarted.Eagerly,
-        initialValue = if (DebugConfig.FORCE_SHOW_ONBOARDING) true else !database.isExistingInstall)
+        initialValue = if (HAFARA_SKIP_ONBOARDING) false else if (DebugConfig.FORCE_SHOW_ONBOARDING) true else !database.isExistingInstall)
 
     init {
         // One-time migration. When the flag was never written this is either a brand-new install

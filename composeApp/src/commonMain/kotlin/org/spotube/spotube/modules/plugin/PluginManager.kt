@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -349,6 +350,41 @@ class PluginManager(
         filterSelectedPluginByType(PluginAbility.LYRICS)
     override val selectedScrobblePlugin =
         filterSelectedPluginByType(PluginAbility.SCROBBLE)
+
+    // Hafara: ships the Spotify metadata plugin (sonic-liberation/spotube-plugin-spotify,
+    // AGPL-3.0) inside the app and installs + selects it on first launch, so the user only has
+    // to log in to Spotify. Runs once (marker file); a user who removes it later keeps that choice.
+    init {
+        scope.launch(Dispatchers.IO) {
+            runCatching { installBundledPluginOnce() }
+                .onFailure { logger.e(it) { "Bundled plugin install failed" } }
+        }
+    }
+
+    @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+    private suspend fun installBundledPluginOnce() {
+        val marker = pluginsDir / ".hafara-bundled-v1".toPath()
+        if (FileSystem.SYSTEM.exists(marker)) return
+        val before = state.filterIsInstance<PluginManagerStates.Data>().first()
+        val hasMetadata = before.plugins.any { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
+        if (!hasMetadata) {
+            val bytes = Res.readBytes("files/hafara-spotify.smplug")
+            addPluginFromByteArray(bytes, allowReplacingInstalled = true)
+        }
+        val after = state.filterIsInstance<PluginManagerStates.Data>().first { s ->
+            s.plugins.any { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
+        }
+        val plugin = after.plugins.first { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
+        val missing = plugin.abilities.filter { after.selectedPlugins[it] == null }
+        if (missing.isNotEmpty()) {
+            updatePluginsState(
+                after.copy(selectedPlugins = after.selectedPlugins + missing.associateWith { plugin })
+            )
+        }
+        if (!FileSystem.SYSTEM.exists(pluginsDir)) FileSystem.SYSTEM.createDirectories(pluginsDir)
+        FileSystem.SYSTEM.write(marker) { writeUtf8("1") }
+        logger.i { "Bundled plugin ready: ${plugin.name} for $missing" }
+    }
 
     fun launchTask(block: suspend CoroutineScope.() -> Unit): Job {
         return scope.launch(block = block)
