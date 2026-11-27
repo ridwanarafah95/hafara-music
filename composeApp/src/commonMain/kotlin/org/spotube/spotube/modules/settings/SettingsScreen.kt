@@ -127,8 +127,7 @@ private fun CompactSettingsContent(
                 .widthIn(max = 1280.dp)
                 .align(Alignment.TopCenter),
             contentPadding = contentPadding) {
-            pluginsSection(
-                navigatorCommands = navigatorCommands)
+            // Hafara: the Spotify plugin is bundled and auto-selected, so "Manage Plugins" is hidden.
             if (settings != null) {
                 languageRegionSection(
                     settings = settings,
