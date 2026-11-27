@@ -396,6 +396,13 @@ internal fun CompactPlayerOverlay(
     Box(modifier = Modifier.fillMaxSize()) {
         content()
 
+        // Hafara: the phone's back button closes the "Now playing" screen instead of leaving the
+        // app. Composed after the nav display, so it takes priority while the player is open.
+        @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+        androidx.compose.ui.backhandler.BackHandler(enabled = expandedPlayerVisible) {
+            scope.launch { sheetState.animateTo(partialDetent) }
+        }
+
         UnstyledBottomSheet(
             state = sheetState,
             modifier = Modifier.fillMaxSize()

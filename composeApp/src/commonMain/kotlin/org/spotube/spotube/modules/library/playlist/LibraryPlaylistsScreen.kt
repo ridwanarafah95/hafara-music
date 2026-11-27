@@ -44,7 +44,10 @@ fun LibraryPlaylistsScreen(
 
             else -> {
                 val data = current as? LibraryPlaylistsState.Data
-                if (data != null && data.items.isEmpty() && current !is LibraryPlaylistsState.Data.LoadingMore) {
+                // Hafara: with no saved playlists, still show the list so the "Liked songs" card
+                // (its header) is there; the empty message is only for a search with no results.
+                if (data != null && data.items.isEmpty() && data.query.isNotBlank() &&
+                    current !is LibraryPlaylistsState.Data.LoadingMore) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
                             if (data.query.isNotBlank()) stringResource(
