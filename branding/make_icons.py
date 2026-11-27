@@ -1,52 +1,43 @@
-"""Hafara Music launcher icons, logo C "Vinyl Play". Run: python branding/make_icons.py"""
+"""Hafara Music launcher icons, logo E "Gelombang H" (letter H whose crossbar is a sound wave).
+Run: python branding/make_icons.py  (then branding/in_app_images.py)"""
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "composeApp/src/androidMain/res"
+IOS = ROOT / "iosApp/iosApp/Assets.xcassets/AppIcon.appiconset"
 S = 1024
 K = 3
 B = S * K
-BG1, BG2 = (10, 10, 18), (30, 24, 54)
+MINT_TOP, MINT_BOT = (46, 230, 214), (20, 184, 166)
+INK = (15, 11, 34, 255)
+NIGHT_TOP, NIGHT_BOT = (32, 26, 64), (12, 9, 26)
 
 
-def grad(c1, c2):
-    small = Image.new("RGB", (256, 256))
+def vgrad(c1, c2):
+    small = Image.new("RGB", (4, 256))
     sp = small.load()
     for y in range(256):
-        for x in range(256):
-            t = (x + y) / 510
+        t = y / 255
+        for x in range(4):
             sp[x, y] = tuple(int(c1[i] * (1 - t) + c2[i] * t) for i in range(3))
     return small.resize((B, B), Image.BICUBIC).convert("RGBA")
 
 
-def glyph(scale=1.0, mono=False):
+def glyph(scale=1.0, color=INK):
+    """The H + wave mark, drawn on a 200-unit grid centred in the canvas."""
     fx = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     d = ImageDraw.Draw(fx)
-    c = B / 2
-    sc = scale
-    off = -B * 0.03 * sc  # shift left so waves stay centred
-    cx = c + off
-    r = B * 0.33 * sc
-    white = (255, 255, 255, 255)
-    if not mono:
-        d.ellipse([cx - r, c - r, cx + r, c + r], fill=(24, 24, 32, 255))
-        for k in range(6):
-            rr = r * (0.92 - k * 0.09)
-            d.ellipse([cx - rr, c - rr, cx + rr, c + rr], outline=(55, 55, 75, 255), width=max(1, int(B * 0.004 * sc)))
-    m = Image.new("L", (B, B), 0)
-    md = ImageDraw.Draw(m)
-    md.ellipse([cx - r, c - r, cx + r, c + r], fill=255)
-    md.ellipse([cx - r * 0.45, c - r * 1.15, cx + r * 1.55, c + r * 0.85], fill=0)
-    lab = Image.new("RGBA", (B, B), white) if mono else grad((0, 220, 200), (150, 70, 255))
-    fx.paste(lab, (0, 0), m)
-    t = B * 0.12 * sc
-    px, py = cx + B * 0.02 * sc, c + B * 0.02 * sc
-    d.polygon([(px - t * 0.6, py - t), (px - t * 0.6, py + t), (px + t, py)], fill=white)
-    for k, a in enumerate((0.42, 0.50)):
-        rr = B * a * sc
-        col = white if mono else (0, 220, 200, 255 - k * 80)
-        d.arc([cx - rr, c - rr, cx + rr, c + rr], -40, 40, fill=col, width=int(B * 0.022 * sc))
+    u = B / 200 * scale
+    o = B / 2 - 100 * u
+
+    def rr(x, y, w, h):
+        d.rounded_rectangle([o + x * u, o + y * u, o + (x + w) * u, o + (y + h) * u], radius=min(w, h) * u / 2, fill=color)
+
+    rr(46, 44, 24, 112)
+    rr(130, 44, 24, 112)
+    for x, y, h in ((78, 88, 24), (90, 72, 56), (102, 80, 40), (114, 92, 16)):
+        rr(x, y, 8, h)
     return fx
 
 
@@ -55,24 +46,28 @@ def shape(img, kind):
     md = ImageDraw.Draw(m)
     if kind == "circle":
         md.ellipse([0, 0, B - 1, B - 1], fill=255)
-    else:
+    elif kind == "square":
         md.rounded_rectangle([0, 0, B - 1, B - 1], radius=int(B * 0.23), fill=255)
+    else:
+        md.rectangle([0, 0, B - 1, B - 1], fill=255)
     out = Image.new("RGBA", (B, B), (0, 0, 0, 0))
     out.paste(img, (0, 0), m)
     return out
 
 
-def save(img, path, px):
+def save(img, path, px, rgb=False):
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.resize((px, px), Image.LANCZOS).save(path)
+    im = img.resize((px, px), Image.LANCZOS)
+    (im.convert("RGB") if rgb else im).save(path)
 
 
-bg = grad(BG1, BG2)
-fg = glyph(0.62)                 # adaptive: keep inside 66/108 safe zone
-mono = glyph(0.62, mono=True)
-full = Image.alpha_composite(bg, glyph(0.98))
+white = (255, 255, 255, 255)
+mint = vgrad(MINT_TOP, MINT_BOT)
+full = Image.alpha_composite(mint, glyph(1.0))
+fg = glyph(0.66)                       # adaptive: inside the 66/108 safe zone
+mono = glyph(0.66, white)
 sq, rd = shape(full, "square"), shape(full, "circle")
-stat = glyph(1.15, mono=True)
+stat = glyph(1.25, white)
 dens = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 for name, k in dens.items():
     m = RES / f"mipmap-{name}"
@@ -82,4 +77,11 @@ for name, k in dens.items():
     save(rd, m / "ic_launcher_round.png", int(48 * k))
     save(stat, RES / f"drawable-{name}" / "ic_stat_spotube.png", int(24 * k))
 save(sq, ROOT / "branding/hafara-music-logo.png", S)
+
+# iOS: full-bleed (iOS rounds the corners itself); dark + tinted variants.
+save(full, IOS / "app-icon-1024.png", S, rgb=True)
+dark = Image.alpha_composite(vgrad(NIGHT_TOP, NIGHT_BOT), glyph(1.0, (46, 230, 214, 255)))
+save(dark, IOS / "app-icon-1024-dark.png", S, rgb=True)
+tinted = Image.alpha_composite(Image.new("RGBA", (B, B), (0, 0, 0, 255)), glyph(1.0, white))
+save(tinted, IOS / "app-icon-1024-tinted.png", S, rgb=True)
 print("ok")

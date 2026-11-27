@@ -125,7 +125,7 @@ fun LoginRequiredDisplay(
             Image(
                 painter = painterResource(Res.drawable.spotube_logo),
                 contentDescription = null,
-                modifier = Modifier.size(92.dp).offset(y = (float * 0.4f).dp).clip(CircleShape))
+                modifier = Modifier.size(92.dp).offset(y = (float * 0.4f).dp).clip(RoundedCornerShape(22.dp)))
         }
 
         Spacer(Modifier.height(8.dp))

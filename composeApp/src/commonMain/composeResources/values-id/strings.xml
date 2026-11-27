@@ -925,7 +925,7 @@
 
     <string name="hafara_login_title">Selamat datang di Hafara Music</string>
     <string name="hafara_login_subtitle">Masuk dengan %1$s sekali saja, lalu musikmu langsung muncul di sini.</string>
-    <string name="hafara_login_feature_songs">Jutaan lagu, album, dan podcast</string>
+    <string name="hafara_login_feature_songs">Jutaan lagu dan album</string>
     <string name="hafara_login_feature_library">Playlist dan lagu yang kamu sukai</string>
     <string name="hafara_login_feature_lyrics">Lirik mengikuti lagu yang diputar</string>
     <string name="hafara_login_action">Masuk dengan %1$s</string>

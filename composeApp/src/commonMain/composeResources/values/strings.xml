@@ -1139,7 +1139,7 @@
 
     <string name="hafara_login_title">Welcome to Hafara Music</string>
     <string name="hafara_login_subtitle">Sign in with %1$s once, and your music shows up here.</string>
-    <string name="hafara_login_feature_songs">Millions of songs, albums and podcasts</string>
+    <string name="hafara_login_feature_songs">Millions of songs and albums</string>
     <string name="hafara_login_feature_library">Your playlists and liked songs</string>
     <string name="hafara_login_feature_lyrics">Synced lyrics while you listen</string>
     <string name="hafara_login_action">Sign in with %1$s</string>
