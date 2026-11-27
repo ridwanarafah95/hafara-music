@@ -28,6 +28,12 @@ import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.core.di.injectLogger
 import org.spotube.spotube.modules.plugin.AudioPluginSource
 import org.spotube.spotube.modules.settings.UserSettingsSource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -78,13 +84,35 @@ class StreamingUrlRepository(
     private val audioPlayerQueue: AudioPlayerQueue,
     private val matchedTracksRepository: TrackSourceRepository,
     private val settingsRepository: UserSettingsSource,
-    private val streamUrlCacheTtlMs: Long = 30.seconds.inWholeMilliseconds) : KoinComponent {
+    // Hafara: keep resolved URLs for 20 min (YouTube URLs live for hours) so the prefetched
+    // next track is still cached when it starts. Failed URLs are invalidated and re-resolved.
+    private val streamUrlCacheTtlMs: Long = 1200.seconds.inWholeMilliseconds) : KoinComponent {
 
     private val logger by injectLogger<StreamingUrlRepository>()
     private val streamUrlCacheMutex = Mutex()
     private val streamUrlCache = mutableMapOf<String, CachedStreamUrl>()
     private val alternativesCacheMutex = Mutex()
     private val alternativesCache = mutableMapOf<String, CachedAlternatives>()
+
+    // Hafara: resolve the *next* track in the background while the current one plays, so
+    // skipping or auto-advancing starts almost instantly instead of searching YouTube first.
+    private val prefetchScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init {
+        prefetchScope.launch {
+            audioPlayerQueue.currentQueueEntryFlow.collectLatest { current ->
+                if (current == null) return@collectLatest
+                delay(4.seconds) // let the current track's own resolution go first
+                val queue = audioPlayerQueue.queueFlow.value
+                val index = queue.indexOf(current)
+                if (index < 0) return@collectLatest
+                queue.drop(index + 1).filterIsInstance<QueueEntry.StreamingTrack>().take(2).forEach { next ->
+                    runCatching { resolveStreamInfo(next.track) }
+                        .onFailure { logger.v { "Prefetch failed for ${next.track.id}: ${it.message}" } }
+                }
+            }
+        }
+    }
 
     suspend fun resolveStreamInfo(
         trackId: String,

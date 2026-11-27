@@ -400,6 +400,13 @@ internal fun CompactPlayerOverlay(
                         floatingPlayer(
                             Modifier
                                 .zeroSizeUnless(floatingPlayerVisible)
+                                // Hafara: a tap on the mini player opens it too, not only a swipe up.
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null
+                                ) {
+                                    scope.launch { sheetState.animateTo(SheetDetent.FullyExpanded) }
+                                }
                                 .graphicsLayer {
                                     alpha = viewModel.floatingPlayerAlpha(progress)
                                 })

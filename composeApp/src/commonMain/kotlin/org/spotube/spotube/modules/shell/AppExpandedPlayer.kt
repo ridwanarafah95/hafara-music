@@ -282,11 +282,17 @@ fun AppExpandedPlayer(
         }
     }
 
-    // Hafara: Spotify-like backdrop, a violet glow fading down into the page background.
+    // Hafara: Spotify-like backdrop, a glow taken from the cover art (violet until it loads)
+    // fading down into the page background.
+    val coverTint = org.spotube.spotube.core.ui.component.rememberCoverColor(playerUiState.coverModel)
+    val backdrop by androidx.compose.animation.animateColorAsState(
+        coverTint ?: androidx.compose.ui.graphics.Color(0xFF3B2A78),
+        animationSpec = androidx.compose.animation.core.tween(600)
+    )
     Box(
         modifier = modifier.fillMaxSize().background(
             androidx.compose.ui.graphics.Brush.verticalGradient(
-                0f to androidx.compose.ui.graphics.Color(0xFF3B2A78),
+                0f to backdrop,
                 0.55f to AppTheme.colors.background,
                 1f to AppTheme.colors.background
             )
@@ -565,7 +571,9 @@ fun AppExpandedPlayer(
             }
 
             Column(modifier = Modifier.padding(top = 20.dp)) {
-                MillenniumSlider(
+                org.spotube.spotube.core.ui.component.HafaraSeekBar(
+                    activeColor = MillenniumTheme.colors.accent,
+                    inactiveColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),
                     value = seekProgress,
                     onValueChange = {
                         seekProgress = it
@@ -624,7 +632,7 @@ fun AppExpandedPlayer(
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        MillenniumIcon(Iconsax.IconsaxPrevious, contentDescription = stringResource(Res.string.player_previous_content_description))
+                        MillenniumIcon(org.spotube.spotube.core.ui.component.HafaraIcons.Previous, contentDescription = stringResource(Res.string.player_previous_content_description))
                     }
                     // Big solid accent circle, Spotify-style
                     Box(
@@ -636,7 +644,7 @@ fun AppExpandedPlayer(
                         contentAlignment = Alignment.Center
                     ) {
                         MillenniumIcon(
-                            if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
+                            if (playerUiState.isPlaying) org.spotube.spotube.core.ui.component.HafaraIcons.Pause else org.spotube.spotube.core.ui.component.HafaraIcons.Play,
                             contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
                             modifier = Modifier.size(30.dp),
                             tint = MillenniumTheme.colors.onAccent
@@ -647,7 +655,7 @@ fun AppExpandedPlayer(
                         enabled = !isJamGuest,
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        MillenniumIcon(Iconsax.IconsaxNext, contentDescription = stringResource(Res.string.player_next_content_description))
+                        MillenniumIcon(org.spotube.spotube.core.ui.component.HafaraIcons.Next, contentDescription = stringResource(Res.string.player_next_content_description))
                     }
                     MillenniumIconButton(
                         onClick = ::onLoopToggle,
@@ -683,6 +691,7 @@ fun AppExpandedPlayer(
             }
 
             LyricsPreviewCard(
+                tint = backdrop,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
@@ -715,6 +724,7 @@ private fun rememberSharedAlbumArtModifier(
 
 @Composable
 private fun LyricsPreviewCard(
+    tint: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
     onExpand: () -> Unit,
     viewModel: LyricsViewModel = koinViewModel()
@@ -724,11 +734,14 @@ private fun LyricsPreviewCard(
     val isLoading = uiState.isLoading
     if (syncedLyrics.isEmpty() || isLoading) return
 
-    MillenniumCard(
-        modifier = modifier.clickable(onClick = onExpand),
-        contentPadding = PaddingValues(12.dp),
-        contentSpacing = 8.dp,
-        shadowElevation = 2.dp
+    // Hafara: borderless Spotify-style lyrics card filled with the cover colour.
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(tint)
+            .clickable(onClick = onExpand)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

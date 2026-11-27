@@ -204,11 +204,12 @@ internal fun FloatingPlayerContent(
                     MillenniumIconButton(
                         onClick = onPlayPause,
                         enabled = playerUiState.queue.isNotEmpty(),
-                        style = MillenniumIconButtonStyle.Secondary
+                        style = MillenniumIconButtonStyle.Quiet
                     ) {
                         MillenniumIcon(
-                            if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                            contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description)
+                            if (playerUiState.isPlaying) org.spotube.spotube.core.ui.component.HafaraIcons.Pause else org.spotube.spotube.core.ui.component.HafaraIcons.Play,
+                            contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
+                            tint = MillenniumTheme.colors.text
                         )
                     }
                 }

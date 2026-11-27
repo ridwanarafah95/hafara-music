@@ -136,7 +136,7 @@ fun PlayableListTile(
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
                             MillenniumIcon(
-                                if (isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
+                                if (isPlaying) org.spotube.spotube.core.ui.component.HafaraIcons.Pause else org.spotube.spotube.core.ui.component.HafaraIcons.Play,
                                 stringResource(if (isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
                                 tint = colors.accent
                             )

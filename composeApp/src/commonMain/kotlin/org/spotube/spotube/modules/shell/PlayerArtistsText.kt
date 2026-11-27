@@ -57,7 +57,8 @@ internal fun PlayerArtistsText(
                     LinkAnnotation.Clickable(
                         tag = artistId,
                         styles = TextLinkStyles(
-                            style = SpanStyle(textDecoration = TextDecoration.Underline),
+                            // Hafara: plain link like Spotify; underline only on hover (desktop).
+                            style = SpanStyle(),
                             hoveredStyle = SpanStyle(
                                 color = hoverColor,
                                 textDecoration = TextDecoration.Underline),
