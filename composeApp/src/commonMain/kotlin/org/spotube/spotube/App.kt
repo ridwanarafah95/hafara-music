@@ -188,7 +188,8 @@ fun App(
                 current.copy(lastSupportReminderEpochMs = now))
             return@LaunchedEffect
         }
-        if (!current.supportRemindersEnabled) return@LaunchedEffect
+        // Hafara: never show the Spotube donation reminder.
+        if (true || !current.supportRemindersEnabled) return@LaunchedEffect
         val last = current.lastSupportReminderEpochMs
         if (last == 0L) {
             settingsRepository.updateSettings(

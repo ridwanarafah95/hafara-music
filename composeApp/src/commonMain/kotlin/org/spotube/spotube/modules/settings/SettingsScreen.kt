@@ -141,12 +141,8 @@ private fun CompactSettingsContent(
                     settingsViewModel = settingsViewModel,
                     navigatorCommands = navigatorCommands,
                     requestLocalNetworkPermission = requestLocalNetworkPermission)
-                jamSection(
-                    settings = settings,
-                    navigationCommands = navigatorCommands)
-                cacheSection(
-                    settings = settings,
-                    settingsViewModel = settingsViewModel)
+                // Hafara: Jam server, cache, Spotube support/donations and Spotube update checks
+                // are hidden; they run on sensible defaults (see SettingsModels.kt).
                 downloadsSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
@@ -155,12 +151,6 @@ private fun CompactSettingsContent(
                         settings = settings,
                         settingsViewModel = settingsViewModel)
                 }
-                supportSection(
-                    settings = settings,
-                    settingsViewModel = settingsViewModel)
-                updatesSection(
-                    settings = settings,
-                    settingsViewModel = settingsViewModel)
             }
         }
     }

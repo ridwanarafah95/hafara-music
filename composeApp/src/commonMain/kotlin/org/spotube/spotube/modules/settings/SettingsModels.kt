@@ -35,7 +35,7 @@ data class UserSettings(
     // it had no effect, so reading it would force English on existing users.
     @SerialName("appLanguage")
     val language: SupportedLanguages = SupportedLanguages.SYSTEM,
-    val country: CountryCode = CountryCode.BD,
+    val country: CountryCode = CountryCode.ID,
 
     // Appearance
     val theme: Theme = Theme.DARK,
@@ -46,7 +46,7 @@ data class UserSettings(
     val streamingMusicQuality: AudioQuality = AudioQuality.Lossy(bitrate = 256_000),
     val enableMusicCaching: Boolean = true,
     val cacheFolder: String? = null,
-    val cacheSizeLimitMB: Long = -1L,
+    val cacheSizeLimitMB: Long = 1024L,
     val enableEndlessPlayback: Boolean = true,
     val playbackProxyServerPort: Int = 14769,
 
@@ -80,15 +80,15 @@ data class UserSettings(
 
     // Desktop
     val minimizeToTray: Boolean = false,
-    val discordRichPresence: Boolean = true,
+    val discordRichPresence: Boolean = false,
 
     // Updates
-    val autoCheckForUpdates: Boolean = true,
+    val autoCheckForUpdates: Boolean = false,
     val ignoredAppUpdateVersion: String? = null,
     val ignoredPluginUpdateVersions: Map<String, String> = emptyMap(),
 
     // Support
-    val supportRemindersEnabled: Boolean = true,
+    val supportRemindersEnabled: Boolean = false,
     val lastSupportReminderEpochMs: Long = 0L)
 
 /** The public Group Jam room server. */

@@ -72,7 +72,38 @@ internal fun LazyListScope.downloadsSection(
     if (includeHeader) {
         settingsSectionHeader(Res.string.settings_section_downloads)
     }
+    // Hafara: only "local media folders" and "download quality" stay visible; the download
+    // folder override and container format keep their defaults.
     settingsSectionCard(
+        items = listOf<@Composable () -> Unit>(
+            {
+                LocalMediaFoldersSettingCard()
+            },
+            {
+                SelectionSettingCard(
+                    title = stringResource(Res.string.settings_download_quality_title),
+                    subtitle = stringResource(
+                        Res.string.settings_subtitle_current,
+                        settings.downloadMusicQuality.displayLabel()
+                    ),
+                    icon = {
+                        SettingsItemIcon(
+                            Iconsax.IconsaxVerticalSetting,
+                            stringResource(Res.string.settings_download_quality_title)
+                        )
+                    },
+                    selectedOption = settings.downloadMusicQuality,
+                    options = downloadQualities,
+                    optionLabel = { it.displayLabel() },
+                    onOptionSelected = { quality ->
+                        settingsViewModel.updateSettings {
+                            copy(downloadMusicQuality = quality)
+                        }
+                    }
+                )
+            })
+    )
+    if (false) settingsSectionCard(
         items = listOf(
             {
                 DownloadFolderSettingCard(

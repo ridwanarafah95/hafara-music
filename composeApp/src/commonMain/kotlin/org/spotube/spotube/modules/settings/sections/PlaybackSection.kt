@@ -59,8 +59,11 @@ internal fun LazyListScope.playbackSection(
         format = settings.streamingMusicFormat,
         current = settings.streamingMusicQuality)
 
+    // Hafara: streaming format, remote control and proxy port are technical; hidden and left
+    // on their defaults (OPUS/WebM, remote control off, default port).
+    val showAdvanced = false
     val cards: List<@Composable () -> Unit> = buildList {
-        add {
+        if (showAdvanced) add {
             SelectionSettingCard(
                 title = stringResource(Res.string.settings_streaming_format_title),
                 subtitle = stringResource(
@@ -120,8 +123,8 @@ internal fun LazyListScope.playbackSection(
                 }
             )
         }
-        addAll(remoteControlSettingCards(settings, settingsViewModel, requestLocalNetworkPermission))
-        add {
+        if (showAdvanced) addAll(remoteControlSettingCards(settings, settingsViewModel, requestLocalNetworkPermission))
+        if (showAdvanced) add {
             val error_whole_number = stringResource(Res.string.settings_error_whole_number)
             val error_port_range = stringResource(Res.string.settings_error_port_range)
 

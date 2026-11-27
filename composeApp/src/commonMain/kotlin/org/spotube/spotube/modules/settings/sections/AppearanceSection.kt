@@ -98,22 +98,10 @@ internal fun LazyListScope.appearanceSection(
                         }
                     }
                 )
-            },
-            {
-                AppearanceSettingCard(
-                    selectedPalette = settings.palette,
-                    icon = {
-                        SettingsItemIcon(
-                            Iconsax.IconsaxMagic,
-                            stringResource(Res.string.settings_appearance_title)
-                        )
-                    },
-                    onSaved = { palette ->
-                        settingsViewModel.updateSettings {
-                            copy(palette = palette)
-                        }
-                    })
-            })
+            }
+            // Hafara: the Millennium palette picker (AppearanceSettingCard) is hidden – the
+            // Hafara colour scheme replaces the palettes, so changing it would only confuse.
+        )
     )
 }
 
