@@ -389,6 +389,14 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     )
                 }
 
+                // Hafara: browse categories instead of an empty page before typing.
+                state.query.isBlank() -> {
+                    HafaraBrowseGrid(
+                        onPick = viewModel::onQueryChange,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
                 selectedType == MetadataSupportedSearchType.ALL -> {
                     SearchAllTab(
                         query = state.query,
