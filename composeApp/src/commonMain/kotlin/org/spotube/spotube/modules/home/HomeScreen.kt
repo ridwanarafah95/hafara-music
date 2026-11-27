@@ -160,28 +160,8 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                 }
 
             },
-            actions = {
-                if (isSmallScreen) {
-                    MillenniumIconButton(
-                        onClick = { navigationCommands.navigateTo(Routes.Devices) },
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        MillenniumIcon(
-                            imageVector = Iconsax.IconsaxMirrorScreenRegular,
-                            contentDescription = stringResource(Res.string.devices_title)
-                        )
-                    }
-                    MillenniumIconButton(
-                        onClick = { navigationCommands.navigateTo(Routes.Jam) },
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        MillenniumIcon(
-                            imageVector = Iconsax.IconsaxSoundTwotone,
-                            contentDescription = stringResource(Res.string.jam_screen_title)
-                        )
-                    }
-                }
-            })
+            // Hafara: Devices (cast) and Jam buttons removed from the Home bar.
+            actions = {})
         if (isSmallScreen) {
             ConnectStatusBanner(
                 onOpenRemote = { navigationCommands.navigateTo(Routes.RemoteControl) },

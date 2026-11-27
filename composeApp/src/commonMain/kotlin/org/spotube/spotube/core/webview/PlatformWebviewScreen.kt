@@ -47,6 +47,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -154,7 +156,12 @@ fun PlatformWebViewScreen(webViewController: WebViewController) {
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    // Hafara: keep the login page clear of the system navigation bar and keyboard.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .imePadding()) {
         ApplicationMainBar(
                 title = {
                     Row(

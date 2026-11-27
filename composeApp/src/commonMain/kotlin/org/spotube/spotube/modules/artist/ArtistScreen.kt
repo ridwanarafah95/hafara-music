@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.artist
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+
 
 import org.spotube.spotube.core.ui.misc.itemsWithUniqueKeys
 import org.spotube.millennium.composables.MillenniumIcon
@@ -325,24 +328,16 @@ private fun ArtistErrorContent(
     message: String,
     onRetry: () -> Unit
 ) {
+    // Hafara: friendly error card (details collapsed) instead of a raw stack trace.
     Box(
         modifier = Modifier
-            .fillMaxSize(),
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = message,
-                color = AppTheme.colors.error,
-                style = AppTheme.typography.bodyLarge
-            )
-            MillenniumButton(onClick = onRetry) {
-                Text(stringResource(Res.string.common_retry))
-            }
-        }
+        org.spotube.spotube.core.ui.component.ErrorDisplay(
+            errorMessage = message,
+            onRetry = onRetry)
     }
 }
 

@@ -363,11 +363,13 @@ class PluginManager(
 
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
     private suspend fun installBundledPluginOnce() {
-        val marker = pluginsDir / ".hafara-bundled-v1".toPath()
+        // v2 = Spotify plugin 1.1.1 (Hafara build: tolerates null artist biography).
+        val marker = pluginsDir / ".hafara-bundled-v2".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
-        val hasMetadata = before.plugins.any { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
-        if (!hasMetadata) {
+        val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
+        // Install on first launch, or replace an older copy of the bundled Spotify plugin.
+        if (metadataPlugins.isEmpty() || metadataPlugins.any { it.name.contains("Spotify", ignoreCase = true) }) {
             val bytes = Res.readBytes("files/hafara-spotify.smplug")
             addPluginFromByteArray(bytes, allowReplacingInstalled = true)
         }
@@ -382,7 +384,7 @@ class PluginManager(
             )
         }
         if (!FileSystem.SYSTEM.exists(pluginsDir)) FileSystem.SYSTEM.createDirectories(pluginsDir)
-        FileSystem.SYSTEM.write(marker) { writeUtf8("1") }
+        FileSystem.SYSTEM.write(marker) { writeUtf8("2") }
         logger.i { "Bundled plugin ready: ${plugin.name} for $missing" }
     }
 
