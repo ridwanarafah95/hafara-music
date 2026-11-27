@@ -74,11 +74,12 @@ class AppShellViewModel : ViewModel() {
     fun bottomOverlayInset(
         useSidebar: Boolean,
         navigationBarInset: Dp,
-        chrome: CompactChromeUiState
+        chrome: CompactChromeUiState,
+        hasPlayer: Boolean = true
     ): Dp =
         if (useSidebar) largePlayerInset + navigationBarInset
         else (chrome.measuredBottomBarHeight ?: (bottomBarHeight + navigationBarInset)) +
-                floatingPlayerHeight
+                (if (hasPlayer) floatingPlayerHeight else 0.dp)
 
     fun sheetProgress(sheetOffsetPx: Float, sheetHeightPx: Float): Float =
         if (sheetHeightPx > 0f) {

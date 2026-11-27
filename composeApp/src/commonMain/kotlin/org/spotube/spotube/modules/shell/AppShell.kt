@@ -141,8 +141,12 @@ fun AppShell(
         val navigationBarInset = with(density) {
             WindowInsets.navigationBars.getBottom(this).toDp()
         }
+        // Hafara: no mini player ("Nothing playing") until there is something in the queue.
+        val audioPlayerQueue: org.spotube.spotube.core.audioplayer.AudioPlayerQueue = koinInject()
+        val currentEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsState(initial = null)
+        val hasPlayer = currentEntry != null
         val bottomOverlayInset =
-            viewModel.bottomOverlayInset(useSidebar, navigationBarInset, chromeUiState)
+            viewModel.bottomOverlayInset(useSidebar, navigationBarInset, chromeUiState, hasPlayer)
 
         CompositionLocalProvider(LocalAppShellBottomInset provides bottomOverlayInset) {
             if (useSidebar) {
@@ -234,6 +238,7 @@ fun AppShell(
                         onQueue = queueViewModel::toggleQueueVisibility,
                         onAlternativeSource = alternativeViewModel::toggleAlternativeVisibility,
                         onExpandLyrics = viewModel::showLyricsOverlay,
+                        hasPlayer = hasPlayer,
                         content = content
                     )
 
@@ -317,9 +322,23 @@ internal fun CompactPlayerOverlay(
     bottomBar: @Composable (Modifier) -> Unit = {
         AppBottombar(navigator = navigator, navigationState = navigationState, modifier = it)
     },
+    hasPlayer: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current
+    if (!hasPlayer) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            content()
+            bottomBar(
+                Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { size ->
+                        viewModel.onBottomBarMeasured(with(density) { size.height.toDp() })
+                    })
+        }
+        return
+    }
     val scope = rememberCoroutineScope()
     val chromeUiState by viewModel.compactChromeUiState.collectAsState()
 
