@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -227,8 +228,14 @@ class PluginManager(
             initialValue = PluginManagerStates.Loading
         )
 
+    // Hafara: no plugin runtime starts until the bundled-plugin install/upgrade has finished,
+    // so a plugin is never loaded while its files are being replaced.
+    private val hafaraBundledReady = MutableStateFlow(false)
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val ziplineServices = state
+    val ziplineServices = hafaraBundledReady
+        .filter { it }
+        .flatMapLatest { state }
         .filterIsInstance<PluginManagerStates.Data>()
         .map { it.selectedPlugins to it.generation }
         // Paired with generation so same-version replaces (structurally equal
@@ -358,13 +365,14 @@ class PluginManager(
         scope.launch(Dispatchers.IO) {
             runCatching { installBundledPluginOnce() }
                 .onFailure { logger.e(it) { "Bundled plugin install failed" } }
+            hafaraBundledReady.value = true
         }
     }
 
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
     private suspend fun installBundledPluginOnce() {
-        // v2 = Spotify plugin 1.1.1 (Hafara build: tolerates null artist biography).
-        val marker = pluginsDir / ".hafara-bundled-v2".toPath()
+        // v4 = Spotify plugin 1.1.2 (Hafara build: only tolerates null artist biography).
+        val marker = pluginsDir / ".hafara-bundled-v4".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
         val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
@@ -384,7 +392,7 @@ class PluginManager(
             )
         }
         if (!FileSystem.SYSTEM.exists(pluginsDir)) FileSystem.SYSTEM.createDirectories(pluginsDir)
-        FileSystem.SYSTEM.write(marker) { writeUtf8("2") }
+        FileSystem.SYSTEM.write(marker) { writeUtf8("4") }
         logger.i { "Bundled plugin ready: ${plugin.name} for $missing" }
     }
 
