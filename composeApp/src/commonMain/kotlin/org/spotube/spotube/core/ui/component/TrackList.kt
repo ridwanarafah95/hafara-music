@@ -75,6 +75,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -506,6 +507,9 @@ fun TrackList(
               modifier = Modifier
                   .widthIn(max = 1280.dp)
                   .align(Alignment.TopCenter)
+                  // Hafara: the card behind the rows is pushed far above when scrolled; clip it
+                  // so it never covers the header (title, search box, tabs) above the list.
+                  .clipToBounds()
                   .padding(horizontal = if (isCompact) 6.dp else 16.dp, vertical = 8.dp)) {
             // Rows are separate lazy items (only on-screen ones are composed, #3200), so the card
             // they sit on is drawn once behind the list, spanning the card's laid-out items.
