@@ -78,7 +78,6 @@ import org.spotube.spotube.core.ui.component.ErrorDisplay
 import org.spotube.spotube.core.ui.component.PlaylistCard
 import org.spotube.spotube.core.ui.component.TrackCard
 import org.spotube.spotube.core.ui.component.UserCard
-import org.spotube.spotube.core.ui.component.FeaturedCarousel
 import org.spotube.spotube.core.ui.component.VerticalScrollbar
 import org.spotube.spotube.core.ui.component.cards.PlayableCard
 import org.spotube.spotube.core.ui.component.dragScrollable
@@ -309,11 +308,8 @@ private fun HomeContent(
                     item { QuickAccessGrid(items = quickItems) }
                 }
 
-                if (state.featuredItems.isNotEmpty()) {
-                    item {
-                        FeaturedCarousel(items = state.featuredItems)
-                    }
-                }
+                // Hafara: the big featured card is hidden (user request). To bring it back,
+                // restore the FeaturedCarousel(items = state.featuredItems) block here.
 
                 val currentSections = state.selectedGenreId?.let { state.browseSections[it] }
 
@@ -416,21 +412,27 @@ private fun HomeGreeting() {
 @Composable
 private fun QuickAccessGrid(items: List<MetadataBrowseItem>) {
     val navigationCommands = koinInject<NavigationCommands>()
+    // Hafara: resolve each tile up front and drop the broken ones (no cover art or no title) —
+    // those render as an empty black tile and throw an error when opened.
+    val tiles: List<Triple<String, String, Routes>> = items.mapNotNull { item ->
+        val (title, image, route) = when (item) {
+            is MetadataBrowseItem.Album -> Triple(item.data.title, item.data.thumbnails.firstOrNull()?.url, Routes.Album(item.data.id))
+            is MetadataBrowseItem.Playlist -> Triple(item.data.title, item.data.thumbnails.firstOrNull()?.url, Routes.Playlist(item.data.id))
+            is MetadataBrowseItem.Artist -> Triple(item.data.name, item.data.thumbnails.firstOrNull()?.url, Routes.Artist(item.data.id))
+            else -> return@mapNotNull null
+        }
+        if (image.isNullOrBlank() || title.isBlank()) null else Triple(title, image, route)
+    }
+    if (tiles.size < 2) return
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items.chunked(2).forEach { pair ->
+        tiles.chunked(2).forEach { pair ->
             androidx.compose.foundation.layout.Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                pair.forEach { item ->
-                    val (title, image, route) = when (item) {
-                        is MetadataBrowseItem.Album -> Triple(item.data.title, item.data.thumbnails.firstOrNull()?.url, Routes.Album(item.data.id))
-                        is MetadataBrowseItem.Playlist -> Triple(item.data.title, item.data.thumbnails.firstOrNull()?.url, Routes.Playlist(item.data.id))
-                        is MetadataBrowseItem.Artist -> Triple(item.data.name, item.data.thumbnails.firstOrNull()?.url, Routes.Artist(item.data.id))
-                        else -> return@forEach
-                    }
+                pair.forEach { (title, image, route) ->
                     androidx.compose.foundation.layout.Row(
                         modifier = Modifier
                             .weight(1f)
