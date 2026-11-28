@@ -469,7 +469,8 @@ fun AppExpandedPlayer(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .verticalScroll(rememberScrollState())
+                // Hafara: no scrolling; the cover shrinks to the space left so the whole
+                // lyrics card always fits on screen.
                 .padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -506,13 +507,14 @@ fun AppExpandedPlayer(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp, bottom = 24.dp),
+                    .weight(1f, fill = false)
+                    .padding(top = 12.dp, bottom = 16.dp),
                 contentAlignment = Alignment.Center
             ) {
+                // Square cover sized by the leftover height (capped at the screen width).
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
+                        .aspectRatio(1f, matchHeightConstraintsFirst = true)
                         .then(albumArtModifier)
                         .clip(RoundedCornerShape(8.dp))
                         .background(AppTheme.colors.surfaceContainerHighest),

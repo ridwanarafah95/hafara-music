@@ -184,6 +184,18 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                 onOpenJam = { navigationCommands.navigateTo(Routes.Jam) }
             )
         }
+        // Hafara: greeting + genre tabs sit above the list so they stay put while scrolling.
+        (state as? HomeScreenState.Data)?.let { data ->
+            HomeGreeting()
+            if (data.genres.isNotEmpty()) {
+                androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
+                GenreTabs(
+                    genres = data.genres,
+                    selectedGenreId = data.selectedGenreId,
+                    onGenreSelected = { viewModel.selectGenre(it) }
+                )
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -286,18 +298,7 @@ private fun HomeContent(
             }
 
             is HomeScreenState.Data -> {
-                item { HomeGreeting() }
-
-                if (state.genres.isNotEmpty()) {
-                    item {
-                        GenreTabs(
-                            genres = state.genres,
-                            selectedGenreId = state.selectedGenreId,
-                            onGenreSelected = onGenreSelected
-                        )
-                    }
-                }
-
+                // Greeting + genre tabs are drawn above the list (HomeScreen), not in it.
                 val quickItems = state.selectedGenreId
                     ?.let { state.browseSections[it] }
                     ?.flatMap { it.items }

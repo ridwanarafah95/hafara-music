@@ -35,27 +35,27 @@ import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxMusic
 
-private data class BrowseCategory(val title: String, val query: String, val color: Long)
+private data class BrowseCategory(val title: String, val query: String, val color: Long, val desc: String)
 
 private val categories = listOf(
-    BrowseCategory("Musik Indonesia", "lagu indonesia populer", 0xFFC9453B),
-    BrowseCategory("Pop", "pop hits", 0xFF2F6F62),
-    BrowseCategory("K-Pop", "kpop hits", 0xFF5B4A8A),
-    BrowseCategory("Dangdut", "dangdut", 0xFFC77A2E),
-    BrowseCategory("Hip Hop", "hip hop", 0xFF3D4F66),
-    BrowseCategory("Indie", "indie indonesia", 0xFF7A3A4E),
-    BrowseCategory("Rock", "rock", 0xFF4C6B3A),
-    BrowseCategory("Galau", "lagu galau", 0xFF34407A),
-    BrowseCategory("Chill", "chill lofi", 0xFFA8613A),
-    BrowseCategory("Akustik", "akustik indonesia", 0xFF6E5A44),
-    BrowseCategory("R&B", "rnb", 0xFF8A4470),
-    BrowseCategory("Dance / Elektronik", "edm dance", 0xFF2E6A7A),
-    BrowseCategory("Jazz", "jazz", 0xFF4E3F6E),
-    BrowseCategory("Pop Melayu", "pop melayu", 0xFF7A4B5E),
-    BrowseCategory("Lagu Jepang", "j-pop", 0xFFA8383F),
-    BrowseCategory("Lagu 90-an", "lagu indonesia 90an", 0xFF5A6B34),
-    BrowseCategory("Olahraga", "workout music", 0xFF2F6B52),
-    BrowseCategory("Tidur", "musik tidur", 0xFF29334F),
+    BrowseCategory("Musik Indonesia", "lagu indonesia populer", 0xFFC9453B, "Lagu lokal yang lagi ramai"),
+    BrowseCategory("Pop", "pop hits", 0xFF2F6F62, "Hits yang enak didengar siapa saja"),
+    BrowseCategory("K-Pop", "kpop hits", 0xFF5B4A8A, "Idol dan hits dari Korea"),
+    BrowseCategory("Dangdut", "dangdut", 0xFFC77A2E, "Goyang kendang, dari klasik sampai koplo"),
+    BrowseCategory("Hip Hop", "hip hop", 0xFF3D4F66, "Beat tebal dan rima tajam"),
+    BrowseCategory("Indie", "indie indonesia", 0xFF7A3A4E, "Band dan musisi independen"),
+    BrowseCategory("Rock", "rock", 0xFF4C6B3A, "Gitar distorsi dan energi penuh"),
+    BrowseCategory("Galau", "lagu galau", 0xFF34407A, "Teman saat hati lagi berat"),
+    BrowseCategory("Chill", "chill lofi", 0xFFA8613A, "Santai untuk kerja dan belajar"),
+    BrowseCategory("Akustik", "akustik indonesia", 0xFF6E5A44, "Gitar dan suara, tanpa ribet"),
+    BrowseCategory("R&B", "rnb", 0xFF8A4470, "Groove halus dan vokal soulful"),
+    BrowseCategory("Dance / Elektronik", "edm dance", 0xFF2E6A7A, "Beat cepat untuk bergerak"),
+    BrowseCategory("Jazz", "jazz", 0xFF4E3F6E, "Improvisasi, swing, dan sore yang tenang"),
+    BrowseCategory("Pop Melayu", "pop melayu", 0xFF7A4B5E, "Mendayu khas Melayu"),
+    BrowseCategory("Lagu Jepang", "j-pop", 0xFFA8383F, "J-Pop dan lagu anime"),
+    BrowseCategory("Lagu 90-an", "lagu indonesia 90an", 0xFF5A6B34, "Nostalgia hits era 90-an"),
+    BrowseCategory("Olahraga", "workout music", 0xFF2F6B52, "Semangat buat olahraga"),
+    BrowseCategory("Tidur", "musik tidur", 0xFF29334F, "Pelan dan tenang sebelum tidur"),
 )
 
 /**
@@ -89,7 +89,7 @@ private fun CategoryTile(c: BrowseCategory, index: Int, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(96.dp)
+            .height(112.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(Color(c.color))
             .clickable(onClick = onClick)
@@ -102,14 +102,25 @@ private fun CategoryTile(c: BrowseCategory, index: Int, onClick: () -> Unit) {
             color = Color.White.copy(alpha = 0.7f),
             modifier = Modifier.align(Alignment.TopEnd)
         )
-        Text(
-            c.title,
-            style = AppTheme.typography.titleMedium.copy(
-                fontSize = 17.sp, lineHeight = 19.sp, letterSpacing = (-0.3).sp
-            ),
-            fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
-            modifier = Modifier.align(Alignment.BottomStart).padding(end = 20.dp)
-        )
+        // Title with a one-line description of the genre underneath.
+        androidx.compose.foundation.layout.Column(Modifier.align(Alignment.BottomStart)) {
+            Text(
+                c.title,
+                style = AppTheme.typography.titleMedium.copy(
+                    fontSize = 17.sp, lineHeight = 19.sp, letterSpacing = (-0.3).sp
+                ),
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                maxLines = 1
+            )
+            Text(
+                c.desc,
+                style = AppTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                fontWeight = FontWeight.Medium,
+                color = Color.White.copy(alpha = 0.8f),
+                maxLines = 2,
+                modifier = Modifier.padding(top = 3.dp)
+            )
+        }
     }
 }
