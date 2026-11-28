@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.settings
 
+import org.spotube.spotube.core.ui.theming.HafaraTint
+import org.spotube.spotube.core.ui.theming.hafaraBackdrop
+
 
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.millennium.adaptive.WindowBreakpoints
@@ -92,7 +95,7 @@ private fun CompactSettingsScreen(settingsViewModel: SettingsViewModel) {
         PaddingValues(top = 16.dp, bottom = 16.dp + shellBottomInset)
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().hafaraBackdrop(HafaraTint.Settings)) {
         ApplicationMainBar(
             title = {
                 Text(stringResource(Res.string.settings_screen_title))

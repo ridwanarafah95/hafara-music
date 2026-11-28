@@ -226,10 +226,16 @@ fun SpotubeTheme(
     val typography = remember(hafaraFont) { AppDefaultTypography.withFont(hafaraFont) }
 
     val darkTheme = MillenniumDarkThemeComponents.let {
-        it.copy(textTheme = it.textTheme.withFont(hafaraFont))
+        it.copy(
+            textTheme = it.textTheme.withFont(hafaraFont),
+            textFieldTheme = it.textFieldTheme.hafara(hafaraFont, flat = true)
+        )
     }
     val lightTheme = MillenniumLightThemeComponents.let {
-        it.copy(textTheme = it.textTheme.withFont(hafaraFont))
+        it.copy(
+            textTheme = it.textTheme.withFont(hafaraFont),
+            textFieldTheme = it.textFieldTheme.hafara(hafaraFont, flat = false)
+        )
     }
 
     MillenniumTheme(
@@ -283,15 +289,16 @@ private val HafaraColorSchemes: org.spotube.millennium.theme.MillenniumColorSche
                 onAccent = Color(0xFFFFFFFF)
             ),
             dark = base.dark.copy(
-                background = Color(0xFF0E0B1A),
-                surface = Color(0xFF161226),
-                raised = Color(0xFF201A36),
-                inset = Color(0xFF0A0814),
-                border = Color(0xFF2C2448),
-                accent = Color(0xFF22D3C5),
-                accentTop = Color(0xFF2EDCCE),
-                accentBottom = Color(0xFF1FC9BB),
-                onAccent = Color(0xFF0A0A12)
+                // Hafara 2.0: ink-black with a cool tint, flat mint accent (no gradient).
+                background = Color(0xFF0D1113),
+                surface = Color(0xFF151B1E),
+                raised = Color(0xFF1B2327),
+                inset = Color(0xFF090C0E),
+                border = Color(0xFF252E33),
+                accent = Color(0xFF2EE6D6),
+                accentTop = Color(0xFF2EE6D6),
+                accentBottom = Color(0xFF2EE6D6),
+                onAccent = Color(0xFF06201E)
             )
         )
     }
@@ -329,6 +336,36 @@ private fun org.spotube.millennium.composables.MillenniumTextTheme.withFont(f: F
         states.error.withFont(f)
     )
 )
+
+/** Hafara: bundled font in text fields; in dark mode a flat filled box with no glow or rim. */
+private fun org.spotube.millennium.composables.MillenniumTextFieldTheme.hafara(
+    f: FontFamily,
+    flat: Boolean
+): org.spotube.millennium.composables.MillenniumTextFieldTheme {
+    fun org.spotube.millennium.composables.MillenniumTextFieldThemeProperties.fix(focused: Boolean) =
+        copy(
+            textStyle = textStyle.copy(fontFamily = f),
+            labelStyle = labelStyle.copy(fontFamily = f),
+            placeholderStyle = placeholderStyle.copy(fontFamily = f),
+            errorStyle = errorStyle.copy(fontFamily = f)
+        ).let {
+            if (!flat) it else it.copy(
+                background = androidx.compose.ui.graphics.SolidColor(Color(0xFF1B2327)),
+                shape = RoundedCornerShape(12.dp),
+                borderColor = if (focused) Color(0xFF3A474D) else Color.Transparent,
+                insetShadeColor = Color.Transparent,
+                innerGlowColor = Color.Transparent,
+                bottomRimColor = Color.Transparent
+            )
+        }
+    return copy(
+        states = org.spotube.millennium.theme.MillenniumControlStateProperty(
+            states.default.fix(false), states.hovered.fix(false), states.focused.fix(true),
+            states.pressed.fix(true), states.disabled.fix(false), states.selected.fix(true),
+            states.error.fix(false)
+        )
+    )
+}
 
 /** Library default is 24dp padding + 16dp spacing, which is far too roomy on phones. */
 private fun compactModalBottomSheetTheme(): MillenniumModalBottomSheetTheme {

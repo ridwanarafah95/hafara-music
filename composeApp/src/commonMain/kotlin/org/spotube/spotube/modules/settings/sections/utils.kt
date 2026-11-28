@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioFormat
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioQuality
 import org.jetbrains.compose.resources.StringResource
@@ -94,12 +95,13 @@ internal val downloadFormatPresets = listOf(
 internal fun LazyListScope.settingsSectionHeader(title: StringResource) {
     item {
         Text(
-            text = stringResource(title),
-            style = AppTheme.typography.labelMedium,
-            color = Color.Gray,
+            text = stringResource(title).uppercase(),
+            style = AppTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 4.dp)
         )
     }
 }
@@ -126,16 +128,12 @@ internal fun SettingsItemIcon(
     imageVector: ImageVector,
     contentDescription: String,
     tint: Color = AppTheme.colors.primary) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(tint.copy(alpha = 0.12f))) {
-        Box(modifier = Modifier.padding(8.dp)) {
-            MillenniumIcon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = tint)
-        }
+    // Hafara 2.0: a quiet monochrome icon, no tinted box.
+    Box(modifier = Modifier.padding(4.dp)) {
+        MillenniumIcon(
+            imageVector = imageVector,
+            contentDescription = contentDescription,
+            tint = AppTheme.colors.onSurfaceVariant)
     }
 }
 
@@ -199,14 +197,8 @@ internal fun LazyListScope.settingsSectionCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp)
-                .millenniumSurface(
-                    background = millenniumPanelBrush(MillenniumTheme.colors),
-                    shape = AppTheme.shapes.medium,
-                    borderColor = MillenniumTheme.colors.border,
-                    borderWidth = 1.dp,
-                    shadowElevation = 6.dp)
-                .padding(top = 4.dp, bottom = 4.dp)
+                // Hafara 2.0: plain rows with hairlines, no card, border or shadow.
+                .padding(horizontal = 6.dp)
         ) {
             items.forEachIndexed { index, content ->
                 if (index > 0) {

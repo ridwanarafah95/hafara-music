@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import org.spotube.millennium.composables.MillenniumTopAppBar
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 
 @Composable
@@ -31,10 +34,27 @@ actual fun ApplicationMainBar(
     actions: @Composable (RowScope.() -> Unit),
     backButton: Boolean,
     transparent: Boolean) {
+    // Hafara 2.0: top-level tabs (no back button) get a big bold title on a transparent bar so
+    // the screen's colour wash shows through.
+    val topLevel = !backButton
     return MillenniumTopAppBar(
-        title = title,
+        title = {
+            if (topLevel) {
+                val base = com.composeunstyled.LocalTextStyle.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.composeunstyled.LocalTextStyle provides base.copy(
+                        fontSize = 28.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.6).sp
+                    )
+                ) { title() }
+            } else title()
+        },
         subtitle = subtitle,
         actions = actions,
+        background = if (topLevel || transparent) SolidColor(Color.Transparent) else null,
+        separatorColor = if (topLevel || transparent) Color.Transparent else null,
         windowInsets = WindowInsets.statusBars,
         navigationIcon = {
             if (backButton) {

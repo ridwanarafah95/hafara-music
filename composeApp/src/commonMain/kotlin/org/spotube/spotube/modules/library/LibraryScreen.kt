@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.library
 
+import org.spotube.spotube.core.ui.theming.HafaraTint
+import org.spotube.spotube.core.ui.theming.hafaraBackdrop
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -90,7 +93,7 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
         return
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().hafaraBackdrop(HafaraTint.Library)) {
         ApplicationMainBar(
             backButton = false,
             title = { LibraryToolbarTitle(state, expandedDesktop, compactDesktop) },

@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,28 +38,28 @@ import org.spotube.spotube.resources.iconsax.IconsaxMusic
 private data class BrowseCategory(val title: String, val query: String, val color: Long)
 
 private val categories = listOf(
-    BrowseCategory("Musik Indonesia", "lagu indonesia populer", 0xFFE1306C),
-    BrowseCategory("Pop", "pop hits", 0xFF148A7E),
-    BrowseCategory("K-Pop", "kpop hits", 0xFF8C3BD9),
-    BrowseCategory("Dangdut", "dangdut", 0xFFD9480F),
-    BrowseCategory("Hip Hop", "hip hop", 0xFF5B6B8C),
-    BrowseCategory("Indie", "indie indonesia", 0xFF9B1D45),
-    BrowseCategory("Rock", "rock", 0xFF1E7F4F),
-    BrowseCategory("Galau", "lagu galau", 0xFF3D4FB8),
-    BrowseCategory("Chill", "chill lofi", 0xFFC2662D),
-    BrowseCategory("Akustik", "akustik indonesia", 0xFF7A5A3A),
-    BrowseCategory("R&B", "rnb", 0xFFB0458C),
-    BrowseCategory("Dance / Elektronik", "edm dance", 0xFF2C8FA8),
-    BrowseCategory("Jazz", "jazz", 0xFF6A3FA0),
-    BrowseCategory("Pop Melayu", "pop melayu", 0xFF8A4B6B),
-    BrowseCategory("Lagu Jepang", "j-pop", 0xFFC0263B),
-    BrowseCategory("Lagu 90-an", "lagu indonesia 90an", 0xFF4F7A28),
-    BrowseCategory("Olahraga", "workout music", 0xFF0F8C5C),
-    BrowseCategory("Tidur", "musik tidur", 0xFF27365E),
+    BrowseCategory("Musik Indonesia", "lagu indonesia populer", 0xFFC9453B),
+    BrowseCategory("Pop", "pop hits", 0xFF2F6F62),
+    BrowseCategory("K-Pop", "kpop hits", 0xFF5B4A8A),
+    BrowseCategory("Dangdut", "dangdut", 0xFFC77A2E),
+    BrowseCategory("Hip Hop", "hip hop", 0xFF3D4F66),
+    BrowseCategory("Indie", "indie indonesia", 0xFF7A3A4E),
+    BrowseCategory("Rock", "rock", 0xFF4C6B3A),
+    BrowseCategory("Galau", "lagu galau", 0xFF34407A),
+    BrowseCategory("Chill", "chill lofi", 0xFFA8613A),
+    BrowseCategory("Akustik", "akustik indonesia", 0xFF6E5A44),
+    BrowseCategory("R&B", "rnb", 0xFF8A4470),
+    BrowseCategory("Dance / Elektronik", "edm dance", 0xFF2E6A7A),
+    BrowseCategory("Jazz", "jazz", 0xFF4E3F6E),
+    BrowseCategory("Pop Melayu", "pop melayu", 0xFF7A4B5E),
+    BrowseCategory("Lagu Jepang", "j-pop", 0xFFA8383F),
+    BrowseCategory("Lagu 90-an", "lagu indonesia 90an", 0xFF5A6B34),
+    BrowseCategory("Olahraga", "workout music", 0xFF2F6B52),
+    BrowseCategory("Tidur", "musik tidur", 0xFF29334F),
 )
 
 /**
- * Hafara: Spotify-style "Jelajahi semua" grid shown on the search tab before the user types.
+ * Hafara: Spotify-style "Jelajahi" grid shown on the search tab before the user types.
  * Each tile runs a search for its keyword.
  */
 @Composable
@@ -71,55 +73,43 @@ internal fun HafaraBrowseGrid(onPick: (String) -> Unit, modifier: Modifier = Mod
     ) {
         item(span = { GridItemSpan(2) }) {
             Text(
-                "Jelajahi semua",
+                "Jelajahi",
                 style = AppTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
             )
         }
-        items(categories) { c -> CategoryTile(c) { onPick(c.query) } }
+        itemsIndexed(categories) { i, c -> CategoryTile(c, i + 1) { onPick(c.query) } }
     }
 }
 
 @Composable
-private fun CategoryTile(c: BrowseCategory, onClick: () -> Unit) {
-    val base = Color(c.color)
+private fun CategoryTile(c: BrowseCategory, index: Int, onClick: () -> Unit) {
+    // Hafara 2.0: calm flat colour, big title bottom-left, small index top-right.
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(96.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(base)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(c.color))
             .clickable(onClick = onClick)
+            .padding(12.dp)
     ) {
         Text(
-            c.title,
-            style = AppTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier.padding(12.dp).padding(end = 36.dp)
+            index.toString().padStart(2, '0'),
+            style = AppTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.align(Alignment.TopEnd)
         )
-        // Tilted "cover" in the corner, like Spotify's category art.
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .offset(x = 14.dp, y = 8.dp)
-                .rotate(25f)
-                .size(64.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color.White.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.25f))
-                    )
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            MillenniumIcon(
-                Iconsax.IconsaxMusic,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(30.dp)
-            )
-        }
+        Text(
+            c.title,
+            style = AppTheme.typography.titleMedium.copy(
+                fontSize = 17.sp, lineHeight = 19.sp, letterSpacing = (-0.3).sp
+            ),
+            fontWeight = FontWeight.ExtraBold,
+            color = Color.White,
+            modifier = Modifier.align(Alignment.BottomStart).padding(end = 20.dp)
+        )
     }
 }

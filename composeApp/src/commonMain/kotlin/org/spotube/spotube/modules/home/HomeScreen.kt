@@ -17,6 +17,10 @@
 
 package org.spotube.spotube.modules.home
 
+import org.spotube.spotube.core.ui.theming.HafaraTint
+import spotube.composeapp.generated.resources.spotube_logo
+import org.spotube.spotube.core.ui.theming.hafaraBackdrop
+
 
 import org.spotube.millennium.composables.MillenniumIcon
 import org.spotube.millennium.composables.MillenniumIconButton
@@ -39,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -140,21 +145,33 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MillenniumTheme.colors.background)
+            .hafaraBackdrop(HafaraTint.Home)
     ) {
         ApplicationMainBar(
             backButton = false,
             title = {
                 if (isSmallScreen) {
-                    Text(
-                        "Hafara Music",
-                        style = AppTheme.typography.headlineLarge.copy(
-                            fontFamily = FontFamily(
-                                listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
-                            )
-                        ),
-                        color = AppTheme.colors.onSurface
-                    )
+                    // Hafara 2.0: plain wordmark (logo + "hafara"), no script font.
+                    androidx.compose.foundation.layout.Row(
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    ) {
+                        androidx.compose.foundation.Image(
+                            org.jetbrains.compose.resources.painterResource(Res.drawable.spotube_logo),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(26.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp))
+                        )
+                        androidx.compose.foundation.layout.Spacer(Modifier.width(9.dp))
+                        Text(
+                            "hafara",
+                            style = AppTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = (-0.4).sp
+                            ),
+                            color = AppTheme.colors.onSurface
+                        )
+                    }
                 } else {
                     Text(stringResource(Res.string.home_title_browse))
                 }

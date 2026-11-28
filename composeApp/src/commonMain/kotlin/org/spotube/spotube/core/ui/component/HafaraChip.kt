@@ -1,20 +1,22 @@
 /*
- * Hafara Music: Spotify-style filter chip (small flat pill, solid accent when selected).
+ * Hafara Music: text tab (Hafara 2.0). Muted label; selected = bright label with a short
+ * underline. No pill, no accent fill.
  * Based on Spotube, licensed under the GNU Affero General Public License v3 or later.
  */
 
 package org.spotube.spotube.core.ui.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
@@ -29,20 +31,29 @@ fun HafaraChip(
     modifier: Modifier = Modifier
 ) {
     val colors = MillenniumTheme.colors
+    val lineColor = colors.text
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = 34.dp)
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) colors.accent else colors.raised)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+            .padding(horizontal = 6.dp, vertical = 7.dp)
+            .drawBehind {
+                if (selected) {
+                    val y = size.height + 5.dp.toPx()
+                    drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            style = AppTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) colors.onAccent else colors.text,
+            style = AppTheme.typography.labelLarge.copy(fontSize = AppTheme.typography.bodyMedium.fontSize),
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            color = if (selected) colors.text else AppTheme.colors.onSurfaceVariant,
             maxLines = 1
         )
     }

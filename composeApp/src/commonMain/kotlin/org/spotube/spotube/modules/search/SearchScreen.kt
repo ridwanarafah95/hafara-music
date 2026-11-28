@@ -17,6 +17,9 @@
 
 package org.spotube.spotube.modules.search
 
+import org.spotube.spotube.core.ui.theming.HafaraTint
+import org.spotube.spotube.core.ui.theming.hafaraBackdrop
+
 import compose.icons.feathericons.X
 
 
@@ -130,6 +133,8 @@ import spotube.composeapp.generated.resources.library_tab_albums
 import spotube.composeapp.generated.resources.library_tab_artists
 import spotube.composeapp.generated.resources.library_tab_playlists
 import spotube.composeapp.generated.resources.search_clear_history
+import spotube.composeapp.generated.resources.nav_search
+import androidx.compose.ui.unit.sp
 import spotube.composeapp.generated.resources.search_loading_albums
 import spotube.composeapp.generated.resources.search_loading_artists
 import spotube.composeapp.generated.resources.search_loading_playlists
@@ -322,10 +327,20 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MillenniumTheme.colors.background)
+            .hafaraBackdrop(HafaraTint.Search)
             .windowInsetsPadding(WindowInsets.statusBars)
     ) {
         if (!isExpanded) {
+            // Hafara 2.0: big page title above the search box, like the other tabs.
+            Text(
+                stringResource(Res.string.nav_search),
+                style = AppTheme.typography.headlineMedium.copy(
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                    letterSpacing = (-0.6).sp
+                ),
+                color = AppTheme.colors.onSurface,
+                modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 2.dp)
+            )
             SearchBar(
                 query = state.query,
                 onQueryChange = viewModel::onQueryChange,

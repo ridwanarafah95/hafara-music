@@ -97,7 +97,12 @@ fun MetadataPluginGuard(
     when (val s = state) {
         is MetadataPluginGuardState.Available ->
             if (requireLogin && authState.loginRequired) {
-                Column(Modifier.fillMaxSize().background(MillenniumTheme.colors.background)) {
+                // Hafara 2.0: embedded (no top bar) = let the parent screen's backdrop show.
+                Column(
+                    Modifier.fillMaxSize().let {
+                        if (showTopBar) it.background(MillenniumTheme.colors.background) else it
+                    }
+                ) {
                     if (showTopBar) ApplicationMainBar(backButton = backButton)
                     Box(
                         Modifier
@@ -116,7 +121,9 @@ fun MetadataPluginGuard(
                 content()
             }
         is MetadataPluginGuardState.Loading -> Box(
-            Modifier.fillMaxSize().background(MillenniumTheme.colors.background))
+            Modifier.fillMaxSize().let {
+                if (showTopBar) it.background(MillenniumTheme.colors.background) else it
+            })
         is MetadataPluginGuardState.Missing -> NoMetadataPluginScreen(
             hasInstalledPlugins = s.hasInstalledPlugins,
             backButton = backButton,
