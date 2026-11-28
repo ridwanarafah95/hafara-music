@@ -18,12 +18,41 @@ import org.spotube.spotube.modules.plugin.MetadataAuthViewModel
 import org.spotube.spotube.modules.settings.components.SettingCardItem
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxUserRemove
+import org.spotube.spotube.resources.iconsax.IconsaxHeart
+import org.spotube.spotube.openUrlInBrowser
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import spotube.composeapp.generated.resources.*
 
 /** Hafara: sign in to / out of Spotify (the bundled metadata plugin) from Settings. */
 internal fun LazyListScope.accountSection() {
     settingsSectionHeader(Res.string.hafara_account_section)
     settingsSectionCard(items = listOf { SpotifyAccountCard() })
+    item(key = "hafara_support") { HafaraSupportCard() }
+}
+
+/** Hafara: voluntary support via the maker's Saweria page. The app stays free. */
+const val HAFARA_SUPPORT_URL = "https://saweria.co/ridwanarafah"
+
+@Composable
+private fun HafaraSupportCard() {
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
+        SettingCardItem(
+            title = "Dukung Hafara",
+            subtitle = "Hafara tetap gratis. Kalau suka, traktir kopi lewat Saweria.",
+            icon = {
+                SettingsItemIcon(Iconsax.IconsaxHeart, "Dukung Hafara", Color(0xFFE5484D))
+            },
+            trailingContent = {
+                MillenniumButton(
+                    onClick = { runCatching { openUrlInBrowser(HAFARA_SUPPORT_URL) } },
+                    style = MillenniumButtonStyle.Primary
+                ) {
+                    Text("Dukung", style = AppTheme.typography.labelLarge)
+                }
+            }
+        )
+    }
 }
 
 @Composable
