@@ -1,5 +1,5 @@
 /*
- * Hafara Music: text tab (Hafara 2.0). Muted label; selected = bright label with a short
+ * Hafara: text tab (Hafara 2.0). Muted label; selected = bright label with a short
  * underline. No pill, no accent fill.
  * Based on Spotube, licensed under the GNU Affero General Public License v3 or later.
  */

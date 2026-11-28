@@ -1,5 +1,5 @@
 /*
- * Hafara Music 2.0 backdrop: ink background, a soft per-screen colour wash at the top and a
+ * Hafara 2.0 backdrop: ink background, a soft per-screen colour wash at the top and a
  * faint film grain, so dark screens have depth without glows or neon.
  * Based on Spotube, licensed under the GNU Affero General Public License v3 or later.
  */

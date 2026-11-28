@@ -122,7 +122,7 @@
     <string name="settings_option_name_and_code">%1$s (%2$s)</string>
 
     <string name="settings_theme_title">Design</string>
-    <string name="settings_theme_subtitle_current">Lege fest, wie sich Hafara Music an das Erscheinungsbild deines Systems anpasst. Aktuell: %1$s</string>
+    <string name="settings_theme_subtitle_current">Lege fest, wie sich Hafara an das Erscheinungsbild deines Systems anpasst. Aktuell: %1$s</string>
     <string name="settings_theme_light">Hell</string>
     <string name="settings_theme_dark">Dunkel</string>
     <string name="settings_theme_system">System</string>
@@ -218,7 +218,7 @@
     <string name="settings_remote_device_name_title">Gerätename für die Fernsteuerung</string>
     <string name="settings_remote_device_name_subtitle">Der Name, den andere Geräte bei der Suche sehen. Aktuell: %1$s</string>
     <string name="settings_remote_device_name_description">Wähle einen gut erkennbaren Namen, den andere Geräte in deinem Netzwerk sehen, wenn sie diese Spotube-Instanz finden.</string>
-    <string name="settings_remote_device_name_placeholder">z. B. Hafara Music Wohnzimmer</string>
+    <string name="settings_remote_device_name_placeholder">z. B. Hafara Wohnzimmer</string>
     <string name="settings_remote_device_name_default">Hostname des Geräts</string>
     <string name="settings_playback_port_subtitle_current">Vom Wiedergabe-Proxyserver verwendeter Port. Aktuell: %1$d</string>
     <string name="settings_playback_port_description">Wähle einen Port zwischen 1 und 65535.</string>
@@ -230,7 +230,7 @@
     <string name="settings_blacklist_subtitle">Gesperrte Titel und Künstler verwalten</string>
 
     <string name="settings_desktop_minimize_title">In den Infobereich minimieren</string>
-    <string name="settings_desktop_minimize_subtitle">Hafara Music läuft im Infobereich weiter, wenn das Fenster minimiert ist.</string>
+    <string name="settings_desktop_minimize_subtitle">Hafara läuft im Infobereich weiter, wenn das Fenster minimiert ist.</string>
     <string name="settings_desktop_discord_title">Discord Rich Presence</string>
     <string name="settings_desktop_discord_subtitle">Zeige auf dem Desktop deinen aktuellen Wiedergabestatus in Discord an.</string>
 
@@ -361,7 +361,7 @@
 
     <string name="update_action_ignore">Ignorieren</string>
     <string name="update_action_update">Aktualisieren</string>
-    <string name="app_update_dialog_title">Hafara Music %1$s ist verfügbar</string>
+    <string name="app_update_dialog_title">Hafara %1$s ist verfügbar</string>
     <string name="app_update_dialog_no_notes">Die Neuerungen dieser Version findest du auf der Spotube-Downloadseite.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s ist verfügbar</string>
     <string name="plugin_update_dialog_current_version">Aktuell installiert: %1$s</string>
@@ -371,11 +371,11 @@
     <string name="welcome_next">Weiter</string>
     <string name="welcome_back">Zurück</string>
     <string name="welcome_get_started">Los geht\'s</string>
-    <string name="welcome_app_name">Hafara Music</string>
+    <string name="welcome_app_name">Hafara</string>
     <string name="welcome_brand_freedom">Musik ohne Fesseln.</string>
     <string name="welcome_brand_quiet_description">Ein Open-Source-Player für eine ganze Welt voller Musik.\nZum Entdecken. Zum Selbstgestalten.</string>
     <string name="welcome_donate_quiet_title">Halte dieses Projekt am Leben.</string>
-    <string name="welcome_donate_letter">Hafara Music wird von Menschen gemacht, nicht von einem Abo-Unternehmen. Wenn es Teil deines Alltags wird, hilft uns schon eine kleine Unterstützung, ihm die Pflege zu geben, die es verdient.\n\nDanke, dass du unabhängiger Software einen Platz gibst.</string>
+    <string name="welcome_donate_letter">Hafara wird von Menschen gemacht, nicht von einem Abo-Unternehmen. Wenn es Teil deines Alltags wird, hilft uns schon eine kleine Unterstützung, ihm die Pflege zu geben, die es verdient.\n\nDanke, dass du unabhängiger Software einen Platz gibst.</string>
     <string name="welcome_plugins_setup_guide">Beginne mit einem Katalog-Plugin, um Songs und Playlists zu finden. Wähle ein Audio-Plugin, um sie abzuspielen. Songtexte und Hörverlauf sind optional. Entdecke unten ein Plugin, prüfe seine Berechtigungen, installiere es und wähle es dann hier aus.</string>
     <string name="welcome_plugins_discover">Plugins entdecken</string>
     <string name="welcome_plugins_sources">Deine Quellen</string>
@@ -388,7 +388,7 @@
     <string name="welcome_step_plugins">Plugins</string>
     <string name="welcome_step_guide">Anleitung</string>
 
-    <string name="welcome_guide_title">So nutzt du Hafara Music</string>
+    <string name="welcome_guide_title">So nutzt du Hafara</string>
     <string name="welcome_guide_subtitle">Vier schnelle Schritte und du hörst Musik.</string>
     <string name="welcome_guide_signin_title">Anmelden</string>
     <string name="welcome_guide_signin_desc">Verbinde dein Konto oder wähle ein eigenes Katalog-Plugin.</string>
@@ -411,7 +411,7 @@
     <!-- Page 2: donations -->
     <string name="welcome_donate_eyebrow">Unterstützer halten uns am Laufen</string>
     <string name="welcome_donate_title">Mit Leidenschaft gebaut. Von dir am Leben gehalten.</string>
-    <string name="welcome_donate_message">Hafara Music ist zu 100 % kostenlos, frei und Open Source – keine Werbung, keine Abos, kein Tracking. Jede Funktion gibt es nur, weil Menschen wie du geholfen haben, die Entwicklung am Laufen zu halten.</string>
+    <string name="welcome_donate_message">Hafara ist zu 100 % kostenlos, frei und Open Source – keine Werbung, keine Abos, kein Tracking. Jede Funktion gibt es nur, weil Menschen wie du geholfen haben, die Entwicklung am Laufen zu halten.</string>
     <string name="welcome_donate_patreon_title">Patreon</string>
     <string name="welcome_donate_patreon_tag">Monatlicher Sponsor</string>
     <string name="welcome_donate_patreon_subtitle">Unterstütze laufende Entwicklung und Infrastruktur</string>
@@ -422,14 +422,14 @@
     <string name="welcome_donate_opencollective_tag">Community-Fonds</string>
     <string name="welcome_donate_opencollective_subtitle">Transparente, von der Community verwaltete Finanzierung</string>
     <string name="welcome_donate_thanks">Von Herzen danke, dass du an offene Musik glaubst.</string>
-    <string name="welcome_donate_optional">Die Unterstützung ist völlig freiwillig – Hafara Music bleibt so oder so kostenlos.</string>
+    <string name="welcome_donate_optional">Die Unterstützung ist völlig freiwillig – Hafara bleibt so oder so kostenlos.</string>
     <string name="welcome_donate_action">Sponsern</string>
     <string name="welcome_donate_open_content_description">%1$s öffnen</string>
 
     <!-- Support / donations -->
-    <string name="support_button_label">Hafara Music unterstützen</string>
-    <string name="support_dialog_title">Hafara Music unterstützen</string>
-    <string name="support_dialog_message">Hafara Music ist kostenlos, frei und Open Source – keine Werbung, keine Abos, kein Tracking. Wenn es dir Freude macht, unterstütze doch das Projekt.</string>
+    <string name="support_button_label">Hafara unterstützen</string>
+    <string name="support_dialog_title">Hafara unterstützen</string>
+    <string name="support_dialog_message">Hafara ist kostenlos, frei und Open Source – keine Werbung, keine Abos, kein Tracking. Wenn es dir Freude macht, unterstütze doch das Projekt.</string>
     <string name="support_dialog_reminder_hint">Du kannst diese Erinnerungen unter Einstellungen → Unterstützen deaktivieren.</string>
     <string name="support_dialog_dismiss">Vielleicht später</string>
     <string name="settings_support_reminders_title">Unterstützungs-Erinnerungen</string>
@@ -438,7 +438,7 @@
     <!-- Page 3: plugins -->
     <string name="welcome_plugins_eyebrow">Modulare Architektur</string>
     <string name="welcome_plugins_title">Bestimme, woher deine Musik kommt.</string>
-    <string name="welcome_plugins_subtitle">Hafara Music trennt Katalogsuche, Audio-Streaming und synchronisierte Songtexte. Konfiguriere unten deine Engines oder wechsle sie jederzeit.</string>
+    <string name="welcome_plugins_subtitle">Hafara trennt Katalogsuche, Audio-Streaming und synchronisierte Songtexte. Konfiguriere unten deine Engines oder wechsle sie jederzeit.</string>
     <string name="welcome_plugins_metadata_title">Metadaten-Engine</string>
     <string name="welcome_plugins_metadata_description">Sorgt für Musikentdeckung, Suche, Titellisten und Playlists.</string>
     <string name="welcome_plugins_audio_title">Audio-Engine</string>
@@ -460,13 +460,13 @@
     <!-- Page 4: how it works -->
     <string name="welcome_how_eyebrow">Retro-moderne Architektur</string>
     <string name="welcome_how_title">Reines Hi-Fi, ohne Zwischenhändler</string>
-    <string name="welcome_how_subtitle">So steuert Hafara Music die dezentrale Wiedergabe direkt auf deinem Gerät.</string>
+    <string name="welcome_how_subtitle">So steuert Hafara die dezentrale Wiedergabe direkt auf deinem Gerät.</string>
     <string name="welcome_how_status_badge">DIREKT PEER-TO-PEER • 256 KBPS OPUS</string>
     <string name="welcome_how_mockup_title">Blaue Stunde</string>
-    <string name="welcome_how_mockup_artist">Hafara Music · Player-Demo</string>
+    <string name="welcome_how_mockup_artist">Hafara · Player-Demo</string>
     <string name="welcome_how_mockup_lyric">Ein bisschen Musik für die Momente dazwischen.</string>
     <string name="welcome_how_step_search_title">1. Dezentrale Entdeckung</string>
-    <string name="welcome_how_step_search_desc">Suchanfragen gehen direkt an dein gewähltes Katalog-Plugin. Hafara Music erstellt nie ein Profil deines Geschmacks.</string>
+    <string name="welcome_how_step_search_desc">Suchanfragen gehen direkt an dein gewähltes Katalog-Plugin. Hafara erstellt nie ein Profil deines Geschmacks.</string>
     <string name="welcome_how_step_stream_title">2. Direkte Stream-Auflösung</string>
     <string name="welcome_how_step_stream_desc">Audio wird direkt von den Content-Servern auf dein Gerät gestreamt. Keine Proxy-Umwege, kein Datensammeln aus der Ferne.</string>
     <string name="welcome_how_step_playback_title">3. Lokales DSP &amp; Wiedergabe</string>
@@ -840,7 +840,7 @@
     <string name="plugin_error_builtin_remove">Integrierte Plugins können nicht entfernt werden.</string>
     <string name="plugin_error_api_version_invalid">%1$s gibt eine ungültige apiVersion an (%2$s). Erwartet wird semantische Versionierung, kompatibel mit %3$s.</string>
     <string name="plugin_error_app_api_version_invalid">Die Spotube-Plugin-API-Version %1$s ist ungültig.</string>
-    <string name="plugin_error_api_incompatible">%1$s ist für Plugin-API %2$s gebaut, Hafara Music unterstützt jedoch die Breaking-API-Version %3$s. Installiere ein Plugin, das für dieselbe Breaking-API-Version gebaut wurde.</string>
+    <string name="plugin_error_api_incompatible">%1$s ist für Plugin-API %2$s gebaut, Hafara unterstützt jedoch die Breaking-API-Version %3$s. Installiere ein Plugin, das für dieselbe Breaking-API-Version gebaut wurde.</string>
 
     <!-- Plugin install prompts -->
     <string name="plugin_prompt_incompatible_title">Plugin-API nicht kompatibel</string>

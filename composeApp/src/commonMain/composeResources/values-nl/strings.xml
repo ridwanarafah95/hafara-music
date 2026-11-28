@@ -122,7 +122,7 @@
     <string name="settings_option_name_and_code">%1$s (%2$s)</string>
 
     <string name="settings_theme_title">Thema</string>
-    <string name="settings_theme_subtitle_current">Kies hoe Hafara Music aansluit op de weergave van je systeem. Huidig: %1$s</string>
+    <string name="settings_theme_subtitle_current">Kies hoe Hafara aansluit op de weergave van je systeem. Huidig: %1$s</string>
     <string name="settings_theme_light">Licht</string>
     <string name="settings_theme_dark">Donker</string>
     <string name="settings_theme_system">Systeem</string>
@@ -218,7 +218,7 @@
     <string name="settings_remote_device_name_title">Apparaatnaam voor bediening op afstand</string>
     <string name="settings_remote_device_name_subtitle">De naam die andere apparaten zien als ze dit apparaat vinden. Huidig: %1$s</string>
     <string name="settings_remote_device_name_description">Kies een herkenbare naam die andere apparaten op je netwerk te zien krijgen als ze deze Spotube-installatie vinden.</string>
-    <string name="settings_remote_device_name_placeholder">bijv. Hafara Music woonkamer</string>
+    <string name="settings_remote_device_name_placeholder">bijv. Hafara woonkamer</string>
     <string name="settings_remote_device_name_default">hostnaam van apparaat</string>
     <string name="settings_playback_port_subtitle_current">Poort die de afspeelproxyserver gebruikt. Huidig: %1$d</string>
     <string name="settings_playback_port_description">Kies een poort tussen 1 en 65535.</string>
@@ -230,7 +230,7 @@
     <string name="settings_blacklist_subtitle">Nummers en artiesten op de zwarte lijst beheren</string>
 
     <string name="settings_desktop_minimize_title">Minimaliseren naar systeemvak</string>
-    <string name="settings_desktop_minimize_subtitle">Houd Hafara Music actief in het systeemvak als het venster wordt geminimaliseerd.</string>
+    <string name="settings_desktop_minimize_subtitle">Houd Hafara actief in het systeemvak als het venster wordt geminimaliseerd.</string>
     <string name="settings_desktop_discord_title">Discord Rich Presence</string>
     <string name="settings_desktop_discord_subtitle">Toon wat je afspeelt in Discord op desktop.</string>
 
@@ -327,7 +327,7 @@
     <string name="jam_error_create">Jam-sessie maken mislukt</string>
     <string name="jam_error_join">Deelnemen aan Jam-sessie mislukt</string>
     <string name="jam_error_invalid_code">Voer een sessiecode van zes tekens in met letters en cijfers.</string>
-    <string name="jam_share_message">Doe mee met mijn Hafara Music Jam met code: %1$s</string>
+    <string name="jam_share_message">Doe mee met mijn Hafara Jam met code: %1$s</string>
     <string name="settings_jam_server_title">Sessieserver</string>
     <string name="settings_jam_server_url">Server-URL</string>
     <string name="settings_jam_server_url_invalid">Voer een URL in die begint met https://</string>
@@ -361,7 +361,7 @@
 
     <string name="update_action_ignore">Negeren</string>
     <string name="update_action_update">Bijwerken</string>
-    <string name="app_update_dialog_title">Hafara Music %1$s is beschikbaar</string>
+    <string name="app_update_dialog_title">Hafara %1$s is beschikbaar</string>
     <string name="app_update_dialog_no_notes">Bekijk wat er nieuw is in deze versie op de downloadpagina van Spotube.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s is beschikbaar</string>
     <string name="plugin_update_dialog_current_version">Momenteel geïnstalleerd: %1$s</string>
@@ -371,11 +371,11 @@
     <string name="welcome_next">Volgende</string>
     <string name="welcome_back">Terug</string>
     <string name="welcome_get_started">Aan de slag</string>
-    <string name="welcome_app_name">Hafara Music</string>
+    <string name="welcome_app_name">Hafara</string>
     <string name="welcome_brand_freedom">Muziek, zonder verplichtingen.</string>
     <string name="welcome_brand_quiet_description">Een opensource-speler voor een wereld vol muziek.\nOm te ontdekken. Om helemaal van jou te maken.</string>
     <string name="welcome_donate_quiet_title">Houd dit project in leven.</string>
-    <string name="welcome_donate_letter">Hafara Music wordt gemaakt door mensen, niet door een abonnementsbedrijf. Als het onderdeel wordt van je dagelijks leven, helpt een beetje steun ons om het de zorg te geven die het verdient.\n\nBedankt dat je ruimte maakt voor onafhankelijke software.</string>
+    <string name="welcome_donate_letter">Hafara wordt gemaakt door mensen, niet door een abonnementsbedrijf. Als het onderdeel wordt van je dagelijks leven, helpt een beetje steun ons om het de zorg te geven die het verdient.\n\nBedankt dat je ruimte maakt voor onafhankelijke software.</string>
     <string name="welcome_plugins_setup_guide">Begin met een catalogusplug-in om nummers en playlists te vinden. Kies een audioplug-in om ze af te spelen. Songteksten en luistergeschiedenis zijn optioneel. Ontdek hieronder een plug-in, bekijk de machtigingen, installeer hem en selecteer hem hier.</string>
     <string name="welcome_plugins_discover">Plug-ins ontdekken</string>
     <string name="welcome_plugins_sources">Je bronnen</string>
@@ -388,7 +388,7 @@
     <string name="welcome_step_plugins">Plug-ins</string>
     <string name="welcome_step_guide">Uitleg</string>
 
-    <string name="welcome_guide_title">Zo gebruik je Hafara Music</string>
+    <string name="welcome_guide_title">Zo gebruik je Hafara</string>
     <string name="welcome_guide_subtitle">Vier snelle stappen en je luistert al.</string>
     <string name="welcome_guide_signin_title">Inloggen</string>
     <string name="welcome_guide_signin_desc">Koppel je account of kies je eigen catalogusplug-in.</string>
@@ -411,7 +411,7 @@
     <!-- Page 2: donations -->
     <string name="welcome_donate_eyebrow">Supporters houden ons op gang</string>
     <string name="welcome_donate_title">Gemaakt met passie. In leven gehouden door jou.</string>
-    <string name="welcome_donate_message">Hafara Music is 100% gratis, vrij en opensource — geen advertenties, geen abonnementen, geen tracking. Elke functie bestaat omdat mensen zoals jij hebben geholpen de code te laten stromen.</string>
+    <string name="welcome_donate_message">Hafara is 100% gratis, vrij en opensource — geen advertenties, geen abonnementen, geen tracking. Elke functie bestaat omdat mensen zoals jij hebben geholpen de code te laten stromen.</string>
     <string name="welcome_donate_patreon_title">Patreon</string>
     <string name="welcome_donate_patreon_tag">Maandelijkse sponsor</string>
     <string name="welcome_donate_patreon_subtitle">Steun doorlopende ontwikkeling en infrastructuur</string>
@@ -422,14 +422,14 @@
     <string name="welcome_donate_opencollective_tag">Communityfonds</string>
     <string name="welcome_donate_opencollective_subtitle">Transparante financiële steun, beheerd door de community</string>
     <string name="welcome_donate_thanks">Uit de grond van ons hart bedankt dat je gelooft in open muziek.</string>
-    <string name="welcome_donate_optional">Steunen is helemaal optioneel — Hafara Music blijft hoe dan ook gratis.</string>
+    <string name="welcome_donate_optional">Steunen is helemaal optioneel — Hafara blijft hoe dan ook gratis.</string>
     <string name="welcome_donate_action">Sponsoren</string>
     <string name="welcome_donate_open_content_description">%1$s openen</string>
 
     <!-- Support / donations -->
-    <string name="support_button_label">Hafara Music steunen</string>
-    <string name="support_dialog_title">Hafara Music steunen</string>
-    <string name="support_dialog_message">Hafara Music is gratis, vrij en opensource — geen advertenties, geen abonnementen, geen tracking. Als je er blij van wordt, overweeg dan het project te steunen.</string>
+    <string name="support_button_label">Hafara steunen</string>
+    <string name="support_dialog_title">Hafara steunen</string>
+    <string name="support_dialog_message">Hafara is gratis, vrij en opensource — geen advertenties, geen abonnementen, geen tracking. Als je er blij van wordt, overweeg dan het project te steunen.</string>
     <string name="support_dialog_reminder_hint">Je kunt deze herinneringen uitzetten via Instellingen → Steunen.</string>
     <string name="support_dialog_dismiss">Misschien later</string>
     <string name="settings_support_reminders_title">Herinneringen om te steunen</string>
@@ -438,7 +438,7 @@
     <!-- Page 3: plugins -->
     <string name="welcome_plugins_eyebrow">Modulaire architectuur</string>
     <string name="welcome_plugins_title">Kies waar je muziek vandaan komt.</string>
-    <string name="welcome_plugins_subtitle">Hafara Music scheidt het ontdekken van de catalogus, het streamen van audio en gesynchroniseerde songteksten. Stel je engines hieronder in of wissel ze op elk moment.</string>
+    <string name="welcome_plugins_subtitle">Hafara scheidt het ontdekken van de catalogus, het streamen van audio en gesynchroniseerde songteksten. Stel je engines hieronder in of wissel ze op elk moment.</string>
     <string name="welcome_plugins_metadata_title">Metadata-engine</string>
     <string name="welcome_plugins_metadata_description">Zorgt voor muziek ontdekken, zoeken, tracklijsten en playlists.</string>
     <string name="welcome_plugins_audio_title">Audio-engine</string>
@@ -460,13 +460,13 @@
     <!-- Page 4: how it works -->
     <string name="welcome_how_eyebrow">Retromoderne architectuur</string>
     <string name="welcome_how_title">Pure hi-fi, geen tussenpersonen</string>
-    <string name="welcome_how_subtitle">Zo regelt Hafara Music gedecentraliseerd afspelen, rechtstreeks op je apparaat.</string>
+    <string name="welcome_how_subtitle">Zo regelt Hafara gedecentraliseerd afspelen, rechtstreeks op je apparaat.</string>
     <string name="welcome_how_status_badge">RECHTSTREEKS PEER-TO-PEER • 256 KBPS OPUS</string>
     <string name="welcome_how_mockup_title">Blauw uur</string>
-    <string name="welcome_how_mockup_artist">Hafara Music · demonstratie van de speler</string>
+    <string name="welcome_how_mockup_artist">Hafara · demonstratie van de speler</string>
     <string name="welcome_how_mockup_lyric">Een beetje muziek voor de momenten tussendoor.</string>
     <string name="welcome_how_step_search_title">1. Gedecentraliseerd ontdekken</string>
-    <string name="welcome_how_step_search_desc">Zoekopdrachten gaan rechtstreeks naar je gekozen catalogusplug-in. Hafara Music maakt nooit een profiel van je smaak.</string>
+    <string name="welcome_how_step_search_desc">Zoekopdrachten gaan rechtstreeks naar je gekozen catalogusplug-in. Hafara maakt nooit een profiel van je smaak.</string>
     <string name="welcome_how_step_stream_title">2. Directe streams</string>
     <string name="welcome_how_step_stream_desc">Audio wordt rechtstreeks van de contentservers naar je apparaat gestreamd. Geen proxy\'s ertussen en geen gegevensverzameling op afstand.</string>
     <string name="welcome_how_step_playback_title">3. Lokale DSP &amp; afspelen</string>
@@ -839,8 +839,8 @@
     <string name="plugin_error_builtin_add">Ingebouwde plug-ins zijn al inbegrepen en kunnen niet opnieuw worden toegevoegd.</string>
     <string name="plugin_error_builtin_remove">Ingebouwde plug-ins kunnen niet worden verwijderd.</string>
     <string name="plugin_error_api_version_invalid">%1$s geeft een ongeldige apiVersion op (%2$s). Verwacht: semantische versie compatibel met %3$s.</string>
-    <string name="plugin_error_app_api_version_invalid">Plug-in-API-versie %1$s van Hafara Music is ongeldig.</string>
-    <string name="plugin_error_api_incompatible">%1$s is gemaakt voor plug-in-API %2$s, maar Hafara Music ondersteunt de breaking plug-in-API %3$s. Installeer een plug-in die is gemaakt voor dezelfde breaking API-versie.</string>
+    <string name="plugin_error_app_api_version_invalid">Plug-in-API-versie %1$s van Hafara is ongeldig.</string>
+    <string name="plugin_error_api_incompatible">%1$s is gemaakt voor plug-in-API %2$s, maar Hafara ondersteunt de breaking plug-in-API %3$s. Installeer een plug-in die is gemaakt voor dezelfde breaking API-versie.</string>
 
     <!-- Plugin install prompts -->
     <string name="plugin_prompt_incompatible_title">Plug-in-API niet compatibel</string>

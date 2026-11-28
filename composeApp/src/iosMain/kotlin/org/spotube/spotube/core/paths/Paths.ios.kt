@@ -60,7 +60,7 @@ actual class Paths {
             create = false,
             error = null)
 
-        return (downloadsDirectory?.path ?: getApplicationDataDirPath()) + "/Hafara Music"
+        return (downloadsDirectory?.path ?: getApplicationDataDirPath()) + "/Hafara"
     }
 
     actual fun getMusicCacheDirPath(): String {

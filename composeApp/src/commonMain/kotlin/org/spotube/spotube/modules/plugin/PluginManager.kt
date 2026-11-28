@@ -372,7 +372,8 @@ class PluginManager(
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
     private suspend fun installBundledPluginOnce() {
         // v4 = Spotify plugin 1.1.2 (Hafara build: only tolerates null artist biography).
-        val marker = pluginsDir / ".hafara-bundled-v4".toPath()
+        // v5 = + Liked Songs read via fetchLibraryTracks.
+        val marker = pluginsDir / ".hafara-bundled-v5".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
         val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }

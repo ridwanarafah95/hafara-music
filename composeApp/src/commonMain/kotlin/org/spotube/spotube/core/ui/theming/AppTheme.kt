@@ -276,7 +276,7 @@ fun SpotubeTheme(
 }
 
 /**
- * Hafara Music palette (matches the "Vinyl Play" logo): night-violet surfaces, cyan accent
+ * Hafara palette (matches the "Vinyl Play" logo): night-violet surfaces, cyan accent
  * fading to violet. Replaces the default Blue light/dark schemes; Orange/Lime stay as-is.
  */
 private val HafaraColorSchemes: org.spotube.millennium.theme.MillenniumColorSchemes =
