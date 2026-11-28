@@ -467,6 +467,16 @@ private fun QuickAccessGrid(items: List<MetadataBrowseItem>) {
     }
 }
 
+/** Cover art URL for a browse item, or null if it has none. Items without art show as an empty
+ * card and throw an error when opened, so Hafara hides them. */
+private fun MetadataBrowseItem.coverUrl(): String? = when (this) {
+    is MetadataBrowseItem.Album -> data.thumbnails.firstOrNull()?.url
+    is MetadataBrowseItem.Playlist -> data.thumbnails.firstOrNull()?.url
+    is MetadataBrowseItem.Artist -> data.thumbnails.firstOrNull()?.url
+    is MetadataBrowseItem.Track -> data.thumbnails?.firstOrNull()?.url
+    is MetadataBrowseItem.User -> data.thumbnails.firstOrNull()?.url
+}
+
 @Composable
 private fun HomeSection(
     title: String,
@@ -475,6 +485,10 @@ private fun HomeSection(
     modifier: Modifier = Modifier
 ) {
     val rowState = rememberLazyListState()
+
+    // Hafara: drop cards with no cover art — they render empty and error when opened.
+    val visibleItems = remember(items) { items.filter { !it.coverUrl().isNullOrBlank() } }
+    if (visibleItems.isEmpty()) return
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -502,7 +516,7 @@ private fun HomeSection(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.Top
         ) {
-            items(items) { browseItem ->
+            items(visibleItems) { browseItem ->
                 when (browseItem) {
                     is MetadataBrowseItem.Album -> AlbumCard(album = browseItem.data)
                     is MetadataBrowseItem.Artist -> ArtistCard(artist = browseItem.data)
