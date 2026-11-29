@@ -53,11 +53,46 @@ private val secretPatterns = listOf(
 private fun String.redacted(): String =
     secretPatterns.fold(this) { acc, re -> re.replace(acc) { it.groupValues[1] + "[disembunyikan]" } }
 
+/** Android/ART/GPU chatter that every app prints and that says nothing about Hafara. */
+private val noiseTags = setOf(
+    "OpenGLRenderer", "HWUI", "EGL_emulation", "libEGL", "Gralloc4", "AdrenoGLES", "qdgralloc",
+    "ViewRootImpl", "InputMethodManager", "ImeTracker", "InsetsController", "Choreographer",
+    "SurfaceView", "BLASTBufferQueue", "ResourcesManager", "ApkAssets", "VRI", "WindowOnBackDispatcher",
+    "ActivityThread", "ziparchive", "nativeloader", "NetworkSecurityConfig", "System.err", "Looper",
+    "OplusCustomizeRestrictionManager", "AudioTrack", "AudioCapabilities", "VideoCapabilities",
+    "MediaCodecList", "CCodec", "Codec2Client", "TrafficStats", "ProfileInstaller", "Compatibility"
+)
+private val noiseText = listOf(
+    "Missing inline cache", "Unable to match the desired swap", "failed lock verification",
+    "Common causes for lock verification", "incorrect proguard optimizations", "non-optimized dex code",
+    "Unexpected CPU variant", "Known variants", "jdwp agent", "SLF4J", "Accessing hidden",
+    "hiddenapi", "Verification of", "Reducing the number of considered missed Gc"
+)
+// "11-29 22:45:17.752 E/OpenGLRenderer(27337): message"
+private val logLine = Regex("^\\S+ \\S+ ([VDIWEF])/([^(]+)\\(\\s*\\d+\\): ?(.*)$")
+
 private fun recentLogs(): String = runCatching {
     val proc = ProcessBuilder(
-        "logcat", "-d", "-t", "400", "-v", "time", "--pid=${Process.myPid()}", "*:W"
+        "logcat", "-d", "-t", "1500", "-v", "time", "--pid=${Process.myPid()}", "*:W"
     ).redirectErrorStream(true).start()
-    proc.inputStream.bufferedReader().use { it.readText() }.takeLast(30_000)
+    val raw = proc.inputStream.bufferedReader().use { it.readLines() }
+
+    val kept = ArrayList<String>()
+    var lastMessage: String? = null
+    var repeats = 0
+    for (line in raw) {
+        val m = logLine.find(line) ?: continue // headers such as "--------- beginning of main"
+        val (_, tag, msg) = m.destructured
+        if (tag.trim() in noiseTags || noiseText.any { msg.contains(it) }) continue
+        val key = tag.trim() + msg
+        if (key == lastMessage) { repeats++; continue }
+        if (repeats > 0) kept += "    (diulang $repeats kali)"
+        repeats = 0
+        lastMessage = key
+        kept += line.substringAfter(' ') // drop the date, keep time
+    }
+    if (repeats > 0) kept += "    (diulang $repeats kali)"
+    if (kept.isEmpty()) "(tidak ada error tercatat)" else kept.takeLast(200).joinToString("\n").takeLast(30_000)
 }.getOrDefault("(log tidak bisa dibaca)")
 
 actual fun hafaraReportProblem() {
