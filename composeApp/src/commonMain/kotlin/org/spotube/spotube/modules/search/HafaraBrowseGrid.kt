@@ -35,6 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import org.spotube.millennium.composables.MillenniumIcon
+import org.spotube.spotube.core.ui.component.hafaraEnter
+import org.spotube.spotube.core.ui.component.hafaraPress
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxMusic
@@ -90,13 +92,18 @@ internal fun HafaraBrowseGrid(onPick: (String) -> Unit, modifier: Modifier = Mod
 @Composable
 private fun CategoryTile(c: BrowseCategory, index: Int, onClick: () -> Unit) {
     // Hafara 2.0: calm flat colour, big title bottom-left, small index top-right.
+    val interaction = androidx.compose.runtime.remember {
+        androidx.compose.foundation.interaction.MutableInteractionSource()
+    }
     Box(
         modifier = Modifier
+            .hafaraEnter(index, c.query)
+            .hafaraPress(interaction)
             .fillMaxWidth()
             .height(112.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(Color(c.color))
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) {
         // Big faint line picture of the genre, partly cut by the tile edge.
         androidx.compose.foundation.Image(

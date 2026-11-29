@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.spotube.millennium.theme.MillenniumTheme
@@ -58,5 +59,5 @@ fun Modifier.hafaraBackdrop(tint: Color, washHeight: Dp = 300.dp): Modifier {
             size = Size(size.width, h.coerceAtMost(size.height))
         )
         drawRect(grainBrush)
-    }
+    }.graphicsLayer() // Hafara: own layer for the content, so scrolling never repaints the backdrop
 }

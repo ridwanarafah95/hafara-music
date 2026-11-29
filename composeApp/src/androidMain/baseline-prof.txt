@@ -1,0 +1,6 @@
+HSPLorg/spotube/spotube/**;->**(**)**
+Lorg/spotube/spotube/**;
+HSPLorg/spotube/millennium/**;->**(**)**
+Lorg/spotube/millennium/**;
+HSPLorg/spotube/plugin_interfaces/**;->**(**)**
+Lorg/spotube/plugin_interfaces/**;

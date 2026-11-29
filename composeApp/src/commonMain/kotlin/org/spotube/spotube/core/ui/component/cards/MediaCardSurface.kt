@@ -50,7 +50,12 @@ internal fun MediaCardSurface(
         if (hovered || focused || groupFocused || pressed) 1f else 0f,
         tween(140)
     )
-    val scale by animateFloatAsState(if (pressed) 0.985f else 1f, tween(100))
+    // Hafara: springy press (shrinks fast, bounces back gently)
+    val scale by animateFloatAsState(
+        if (pressed) 0.95f else 1f,
+        if (pressed) androidx.compose.animation.core.spring(stiffness = 1500f)
+        else androidx.compose.animation.core.spring(dampingRatio = 0.45f, stiffness = 400f)
+    )
     val shape = RoundedCornerShape(10.dp)
     Box(
         modifier.graphicsLayer { scaleX = scale; scaleY = scale }

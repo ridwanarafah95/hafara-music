@@ -19,6 +19,7 @@ package org.spotube.spotube.modules.shell
 
 
 import org.spotube.millennium.composables.MillenniumIcon
+import org.spotube.spotube.core.ui.component.hafaraPress
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
@@ -637,16 +638,18 @@ fun AppExpandedPlayer(
                         MillenniumIcon(org.spotube.spotube.core.ui.component.HafaraIcons.Previous, contentDescription = stringResource(Res.string.player_previous_content_description))
                     }
                     // Big solid accent circle, Spotify-style
+                    val playInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                     Box(
                         modifier = Modifier
+                            .hafaraPress(playInteraction, pressedScale = 0.88f)
                             .size(68.dp)
                             .clip(CircleShape)
                             .background(MillenniumTheme.colors.accent)
-                            .clickable(onClick = ::onPlayPause),
+                            .clickable(interactionSource = playInteraction, indication = null, onClick = ::onPlayPause),
                         contentAlignment = Alignment.Center
                     ) {
-                        MillenniumIcon(
-                            if (playerUiState.isPlaying) org.spotube.spotube.core.ui.component.HafaraIcons.Pause else org.spotube.spotube.core.ui.component.HafaraIcons.Play,
+                        org.spotube.spotube.core.ui.component.HafaraPlayPauseIcon(
+                            isPlaying = playerUiState.isPlaying,
                             contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
                             modifier = Modifier.size(30.dp),
                             tint = MillenniumTheme.colors.onAccent

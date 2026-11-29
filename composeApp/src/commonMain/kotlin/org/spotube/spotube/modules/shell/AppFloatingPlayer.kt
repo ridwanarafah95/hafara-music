@@ -206,8 +206,8 @@ internal fun FloatingPlayerContent(
                         enabled = playerUiState.queue.isNotEmpty(),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        MillenniumIcon(
-                            if (playerUiState.isPlaying) org.spotube.spotube.core.ui.component.HafaraIcons.Pause else org.spotube.spotube.core.ui.component.HafaraIcons.Play,
+                        org.spotube.spotube.core.ui.component.HafaraPlayPauseIcon(
+                            isPlaying = playerUiState.isPlaying,
                             contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
                             tint = MillenniumTheme.colors.text
                         )
