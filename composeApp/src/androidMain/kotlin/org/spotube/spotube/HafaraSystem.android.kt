@@ -45,7 +45,8 @@ private fun appContext(): Context = GlobalContext.get().get()
 private val secretPatterns = listOf(
     Regex("(?i)(bearer\\s+)[A-Za-z0-9._\\-]+"),
     Regex("(?i)((?:access|refresh|client)_?token[\"'=:\\s]+)[A-Za-z0-9._\\-]+"),
-    Regex("(?i)(sp_dc[\"'=:\\s]+)[A-Za-z0-9._\\-]+"),
+    Regex("(?i)(sp_dc[\"'=:\\s]+(?:sp_dc=)?)[A-Za-z0-9._\\-%]+"),
+    Regex("(?i)(sp_[a-z]+=)[^\\s;]+"),
     Regex("(?i)(cookie[\"'=:\\s]+)[^\\s;]+"),
     Regex("(?i)(authorization[\"'=:\\s]+)[^\\s]+")
 )
