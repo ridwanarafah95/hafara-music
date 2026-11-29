@@ -127,19 +127,46 @@ class PlayerOptionsViewModel(
     fun startSleepTimer() {
         val minutes = _uiState.value.sleepTimerMinutes.toLongOrNull()
             ?.takeIf { it in 1..600 } ?: return
-        val durationMs = minutes * MILLIS_PER_MINUTE
+        startSleepTimerFor(minutes * MILLIS_PER_MINUTE)
+    }
 
+    /** Hafara: one-tap presets (15/30/45/60 min). */
+    fun startSleepTimerMinutes(minutes: Long) {
+        _uiState.update { it.copy(sleepTimerMinutes = minutes.toString()) }
+        startSleepTimerFor(minutes * MILLIS_PER_MINUTE)
+    }
+
+    /** Hafara: stop when the current song ends. */
+    fun startSleepTimerEndOfTrack() {
+        val left = (audioPlayer.durationFlow.value - audioPlayer.positionFlow.value).inWholeMilliseconds
+        if (left <= 0L) return
+        startSleepTimerFor(left)
+    }
+
+    private fun startSleepTimerFor(durationMs: Long) {
         sleepTimerJob?.cancel()
+        _uiState.update { it.copy(isSleepTimerDialogOpen = false) }
         sleepTimerJob = viewModelScope.launch {
-            var remainingMs = durationMs
-            while (remainingMs > 0L) {
-                _uiState.update { it.copy(sleepTimerRemainingMs = remainingMs) }
-                val tickMs = minOf(remainingMs, MILLIS_PER_SECOND)
-                delay(tickMs.milliseconds)
-                remainingMs -= tickMs
+            val startVolume = audioPlayer.volumeFlow.value
+            try {
+                var remainingMs = durationMs
+                while (remainingMs > 0L) {
+                    _uiState.update { it.copy(sleepTimerRemainingMs = remainingMs) }
+                    // Hafara: fade the music out over the last 20 seconds instead of cutting it.
+                    if (remainingMs <= FADE_MS) {
+                        runCatching { audioPlayer.setVolume(startVolume * remainingMs / FADE_MS.toFloat()) }
+                    }
+                    val tickMs = minOf(remainingMs, MILLIS_PER_SECOND)
+                    delay(tickMs.milliseconds)
+                    remainingMs -= tickMs
+                }
+                runCatching { audioPlayer.pause() }
+            } finally {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    runCatching { audioPlayer.setVolume(startVolume) }
+                }
+                _uiState.update { it.copy(sleepTimerRemainingMs = null) }
             }
-            runCatching { audioPlayer.pause() }
-            _uiState.update { it.copy(sleepTimerRemainingMs = null, isSleepTimerDialogOpen = false) }
         }
     }
 
@@ -240,5 +267,6 @@ class PlayerOptionsViewModel(
     companion object {
         private const val MILLIS_PER_SECOND = 1_000L
         private const val MILLIS_PER_MINUTE = 60_000L
+        private const val FADE_MS = 20_000L
     }
 }

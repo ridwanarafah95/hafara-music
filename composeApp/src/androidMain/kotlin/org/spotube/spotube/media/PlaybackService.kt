@@ -85,7 +85,7 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
                 .setChannelId(CHANNEL_ID)
                 .setNotificationId(NOTIFICATION_ID)
                 .build()
-                .apply { setSmallIcon(R.drawable.ic_stat_spotube) }
+                .apply { setSmallIcon(R.drawable.ic_stat_hafara) }
         )
 
         val sessionActivity = PendingIntent.getActivity(
@@ -101,7 +101,7 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
         // loading it here would block the main thread (see createNotificationChannel).
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Hafara")
-            .setSmallIcon(R.drawable.ic_stat_spotube)
+            .setSmallIcon(R.drawable.ic_stat_hafara)
             .setContentIntent(sessionActivity)
             .setOngoing(true)
             .build()
@@ -137,6 +137,11 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             idleHandler.removeCallbacks(idleStop)
             if (!isPlaying) idleHandler.postDelayed(idleStop, IDLE_STOP_MS)
+            org.spotube.spotube.widget.HafaraWidget.update(this@PlaybackService)
+        }
+
+        override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
+            org.spotube.spotube.widget.HafaraWidget.update(this@PlaybackService)
         }
     }
     private val idleStop = Runnable {
@@ -166,6 +171,8 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
             }
 
         manager.createNotificationChannel(channel("Hafara"))
+        // Hafara: drop the channel left over from Spotube builds (shown as a stale entry in system settings).
+        runCatching { manager.deleteNotificationChannel(OLD_CHANNEL_ID) }
         serviceScope.launch {
             // Re-creating a channel with the same ID updates its name and description.
             manager.createNotificationChannel(
@@ -473,7 +480,8 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
 
     companion object {
         private const val TAG = "PlaybackService"
-        private const val CHANNEL_ID = "spotube_playback"
+        private const val CHANNEL_ID = "hafara_playback"
+        private const val OLD_CHANNEL_ID = "spotube_playback"
         private const val NOTIFICATION_ID = 1
         private const val IDLE_STOP_MS = 10 * 60 * 1000L
     }

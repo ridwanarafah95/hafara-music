@@ -323,7 +323,7 @@
     <string name="jam_error_create">Gagal membuat sesi Jam</string>
     <string name="jam_error_join">Gagal bergabung ke sesi Jam</string>
     <string name="jam_error_invalid_code">Masukkan kode ruang enam karakter berisi huruf dan angka.</string>
-    <string name="jam_share_message">Gabung ke Jam Spotube-ku dengan kode: %1$s</string>
+    <string name="jam_share_message">Gabung ke Jam Hafara-ku dengan kode: %1$s</string>
     <string name="settings_jam_server_title">Server ruang</string>
     <string name="settings_jam_server_url">URL server</string>
     <string name="settings_jam_server_url_invalid">Masukkan URL yang diawali https://</string>
@@ -358,7 +358,7 @@
     <string name="update_action_ignore">Abaikan</string>
     <string name="update_action_update">Perbarui</string>
     <string name="app_update_dialog_title">Hafara %1$s telah tersedia</string>
-    <string name="app_update_dialog_no_notes">Lihat yang baru di rilis ini pada halaman unduhan Spotube.</string>
+    <string name="app_update_dialog_no_notes">Lihat yang baru di rilis ini pada halaman unduhan Hafara.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s telah tersedia</string>
     <string name="plugin_update_dialog_current_version">Terpasang saat ini: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Lihat yang baru di pembaruan ini pada halaman plugin.</string>

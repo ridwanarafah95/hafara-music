@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -251,12 +252,17 @@ fun App(
                 }
                 content()
                 availableAppUpdate?.let { update ->
+                    val updateProgress by appUpdateService.installProgress.collectAsState()
+                    val updateFailed by appUpdateService.installFailed.collectAsState()
                     AppUpdateDialog(
                         update = update,
                         onDismiss = appUpdateService::dismissUpdate,
                         onIgnore = appUpdateService::ignoreUpdate,
-                        onUpdate = {
-                            runCatching { openUrlInBrowser("https://github.com/ridwanarafah95/hafara-music/releases/latest") }
+                        onUpdate = appUpdateService::installUpdate,
+                        progress = updateProgress,
+                        failed = updateFailed,
+                        onOpenPage = {
+                            appUpdateService.openReleasesPage()
                             appUpdateService.dismissUpdate()
                         })
                 }

@@ -223,7 +223,7 @@
     <string name="settings_allow_remote_control_subtitle">Дозволити іншим пристроям у тій самій мережі керувати відтворенням після підключення.</string>
     <string name="settings_remote_device_name_title">Назва пристрою для віддаленого керування</string>
     <string name="settings_remote_device_name_subtitle">Назва, яку бачать інші пристрої під час пошуку. Зараз: %1$s</string>
-    <string name="settings_remote_device_name_description">Задайте зрозумілу назву, яку бачитимуть інші пристрої у вашій мережі, коли знайдуть цей Spotube.</string>
+    <string name="settings_remote_device_name_description">Задайте зрозумілу назву, яку бачитимуть інші пристрої у вашій мережі, коли знайдуть цей Hafara.</string>
     <string name="settings_remote_device_name_placeholder">наприклад, Hafara у вітальні</string>
     <string name="settings_remote_device_name_default">ім’я хоста пристрою</string>
     <string name="settings_playback_port_subtitle_current">Порт проксі-сервера відтворення. Зараз: %1$d</string>
@@ -370,7 +370,7 @@
     <string name="update_action_ignore">Пропустити</string>
     <string name="update_action_update">Оновити</string>
     <string name="app_update_dialog_title">Доступний Hafara %1$s</string>
-    <string name="app_update_dialog_no_notes">Дізнайтеся, що нового в цій версії, на сторінці завантажень Spotube.</string>
+    <string name="app_update_dialog_no_notes">Дізнайтеся, що нового в цій версії, на сторінці завантажень Hafara.</string>
     <string name="plugin_update_dialog_title">Доступний %1$s %2$s</string>
     <string name="plugin_update_dialog_current_version">Встановлена версія: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Дізнайтеся, що нового в цьому оновленні, на сторінці плагіна.</string>

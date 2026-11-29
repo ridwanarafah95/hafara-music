@@ -36,7 +36,9 @@ import org.koin.core.component.KoinComponent
 
 data class AvailableAppUpdate(
     val tag: String,
-    val releaseNotesMarkdown: String)
+    val releaseNotesMarkdown: String,
+    /** Hafara: release files as name to download URL. */
+    val assets: List<Pair<String, String>> = emptyList())
 
 /**
  * Checks GitHub for a newer app release once on startup and exposes it for the UI to
@@ -79,7 +81,8 @@ class AppUpdateService(
             if (release != null) {
                 _availableUpdate.value = AvailableAppUpdate(
                     tag = release.tagName,
-                    releaseNotesMarkdown = release.body.orEmpty())
+                    releaseNotesMarkdown = release.body.orEmpty(),
+                    assets = release.assets.map { it.name to it.downloadUrl })
             }
         } catch (e: Exception) {
             logger.w(e) { "Failed to check for app updates" }
@@ -100,7 +103,43 @@ class AppUpdateService(
     }
 
     fun dismissUpdate() {
+        if (_installProgress.value != null) return
         _availableUpdate.value = null
+    }
+
+    /** Hafara: download progress 0..1 while an in-app update is being fetched, else null. */
+    private val _installProgress = MutableStateFlow<Float?>(null)
+    val installProgress: StateFlow<Float?> = _installProgress.asStateFlow()
+
+    private val _installFailed = MutableStateFlow(false)
+    val installFailed: StateFlow<Boolean> = _installFailed.asStateFlow()
+
+    /** Hafara: download the APK and open the system installer; falls back to the releases page. */
+    fun installUpdate() {
+        val update = _availableUpdate.value ?: return
+        if (_installProgress.value != null) return
+        if (!org.spotube.spotube.hafaraSupportsSelfUpdate || update.assets.isEmpty()) {
+            openReleasesPage()
+            _availableUpdate.value = null
+            return
+        }
+        _installFailed.value = false
+        _installProgress.value = 0f
+        scope.launch {
+            val ok = runCatching {
+                org.spotube.spotube.hafaraDownloadAndInstall(update.assets) { _installProgress.value = it }
+            }.onFailure { logger.w(it) { "In-app update failed" } }.getOrDefault(false)
+            _installProgress.value = null
+            if (ok) _availableUpdate.value = null else _installFailed.value = true
+        }
+    }
+
+    fun openReleasesPage() {
+        runCatching { org.spotube.spotube.openUrlInBrowser(HAFARA_RELEASES_PAGE) }
+    }
+
+    companion object {
+        const val HAFARA_RELEASES_PAGE = "https://github.com/ridwanarafah95/hafara-music/releases/latest"
     }
 }
 

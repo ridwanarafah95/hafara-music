@@ -235,7 +235,7 @@
     <string name="settings_desktop_discord_subtitle">ডেস্কটপে Discord-এ আপনার বর্তমান প্লেব্যাক স্ট্যাটাস দেখান।</string>
 
     <string name="settings_updates_auto_check_title">স্বয়ংক্রিয়ভাবে আপডেট চেক করুন</string>
-    <string name="settings_updates_auto_check_subtitle">ব্যাকগ্রাউন্ডে Spotube-এর নতুন রিলিজ খুঁজুন।</string>
+    <string name="settings_updates_auto_check_subtitle">ব্যাকগ্রাউন্ডে Hafara-এর নতুন রিলিজ খুঁজুন।</string>
 
     <string name="settings_plugins_manage_title">প্লাগইন ম্যানেজ করুন</string>
     <string name="settings_plugins_manage_subtitle">আপনার প্লাগইনগুলো ম্যানেজ করুন</string>
@@ -427,8 +427,8 @@
     <string name="welcome_donate_open_content_description">%1$s খুলুন</string>
 
     <!-- Support / donations -->
-    <string name="support_button_label">Spotube-কে সাপোর্ট করুন</string>
-    <string name="support_dialog_title">Spotube-কে সাপোর্ট করুন</string>
+    <string name="support_button_label">Hafara-কে সাপোর্ট করুন</string>
+    <string name="support_dialog_title">Hafara-কে সাপোর্ট করুন</string>
     <string name="support_dialog_message">Hafara ফ্রি, লিব্রে ও ওপেন সোর্স — কোনো বিজ্ঞাপন, সাবস্ক্রিপশন বা ট্র্যাকিং নেই। এটি যদি আপনাকে আনন্দ দেয়, তাহলে প্রজেক্টটিকে সাপোর্ট করার কথা ভাবুন।</string>
     <string name="support_dialog_reminder_hint">এই রিমাইন্ডারগুলো সেটিংস → সাপোর্ট থেকে বন্ধ করতে পারেন।</string>
     <string name="support_dialog_dismiss">পরে দেখব</string>

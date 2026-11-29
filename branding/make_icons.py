@@ -75,7 +75,7 @@ for name, k in dens.items():
     save(mono, m / "ic_launcher_monochrome.png", int(108 * k))
     save(sq, m / "ic_launcher.png", int(48 * k))
     save(rd, m / "ic_launcher_round.png", int(48 * k))
-    save(stat, RES / f"drawable-{name}" / "ic_stat_spotube.png", int(24 * k))
+    save(stat, RES / f"drawable-{name}" / "ic_stat_hafara.png", int(24 * k))
 save(sq, ROOT / "branding/hafara-music-logo.png", S)
 
 # iOS: full-bleed (iOS rounds the corners itself); dark + tinted variants.

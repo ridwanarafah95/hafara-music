@@ -217,7 +217,7 @@
     <string name="settings_allow_remote_control_subtitle">Laat andere apparaten op hetzelfde netwerk het afspelen bedienen als ze verbinding maken.</string>
     <string name="settings_remote_device_name_title">Apparaatnaam voor bediening op afstand</string>
     <string name="settings_remote_device_name_subtitle">De naam die andere apparaten zien als ze dit apparaat vinden. Huidig: %1$s</string>
-    <string name="settings_remote_device_name_description">Kies een herkenbare naam die andere apparaten op je netwerk te zien krijgen als ze deze Spotube-installatie vinden.</string>
+    <string name="settings_remote_device_name_description">Kies een herkenbare naam die andere apparaten op je netwerk te zien krijgen als ze deze Hafara-installatie vinden.</string>
     <string name="settings_remote_device_name_placeholder">bijv. Hafara woonkamer</string>
     <string name="settings_remote_device_name_default">hostnaam van apparaat</string>
     <string name="settings_playback_port_subtitle_current">Poort die de afspeelproxyserver gebruikt. Huidig: %1$d</string>
@@ -235,7 +235,7 @@
     <string name="settings_desktop_discord_subtitle">Toon wat je afspeelt in Discord op desktop.</string>
 
     <string name="settings_updates_auto_check_title">Automatisch controleren op updates</string>
-    <string name="settings_updates_auto_check_subtitle">Op de achtergrond zoeken naar nieuwe Spotube-versies.</string>
+    <string name="settings_updates_auto_check_subtitle">Op de achtergrond zoeken naar nieuwe Hafara-versies.</string>
 
     <string name="settings_plugins_manage_title">Plug-ins beheren</string>
     <string name="settings_plugins_manage_subtitle">Beheer je plug-ins</string>
@@ -362,7 +362,7 @@
     <string name="update_action_ignore">Negeren</string>
     <string name="update_action_update">Bijwerken</string>
     <string name="app_update_dialog_title">Hafara %1$s is beschikbaar</string>
-    <string name="app_update_dialog_no_notes">Bekijk wat er nieuw is in deze versie op de downloadpagina van Spotube.</string>
+    <string name="app_update_dialog_no_notes">Bekijk wat er nieuw is in deze versie op de downloadpagina van Hafara.</string>
     <string name="plugin_update_dialog_title">%1$s %2$s is beschikbaar</string>
     <string name="plugin_update_dialog_current_version">Momenteel geïnstalleerd: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Bekijk wat er nieuw is in deze update op de pagina van de plug-in.</string>

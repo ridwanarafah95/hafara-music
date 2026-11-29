@@ -114,6 +114,8 @@ fun PlayerOptionDialogs(viewModel: PlayerOptionsViewModel) {
             remainingMs = uiState.sleepTimerRemainingMs,
             onMinutesChange = viewModel::updateSleepTimerMinutes,
             onStart = viewModel::startSleepTimer,
+            onPreset = viewModel::startSleepTimerMinutes,
+            onEndOfTrack = viewModel::startSleepTimerEndOfTrack,
             onCancelTimer = viewModel::cancelSleepTimer,
             onDismiss = viewModel::dismissSleepTimerDialog)
     }
@@ -125,12 +127,15 @@ fun PlayerOptionDialogs(viewModel: PlayerOptionsViewModel) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun SleepTimerDialog(
     minutes: String,
     remainingMs: Long?,
     onMinutesChange: (String) -> Unit,
     onStart: () -> Unit,
+    onPreset: (Long) -> Unit,
+    onEndOfTrack: () -> Unit,
     onCancelTimer: () -> Unit,
     onDismiss: () -> Unit) {
     MillenniumDialog(visible = true, onDismissRequest = onDismiss) {
@@ -148,6 +153,21 @@ private fun SleepTimerDialog(
                 Text(
                     text = stringResource(Res.string.player_sleep_timer_description),
                     style = AppTheme.typography.bodyMedium)
+            }
+            // Hafara: one-tap choices; the field below stays for a custom number of minutes.
+            androidx.compose.foundation.layout.FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                listOf(15L, 30L, 45L, 60L).forEach { m ->
+                    MillenniumButton(onClick = { onPreset(m) }, style = MillenniumButtonStyle.Secondary) {
+                        Text("$m menit")
+                    }
+                }
+                MillenniumButton(onClick = onEndOfTrack, style = MillenniumButtonStyle.Secondary) {
+                    Text("Akhir lagu ini")
+                }
             }
             val minutesState = rememberTextFieldState(minutes)
             LaunchedEffect(minutesState.text) {

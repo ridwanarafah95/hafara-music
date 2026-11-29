@@ -378,7 +378,7 @@
     <string name="update_action_ignore">تجاهل</string>
     <string name="update_action_update">تحديث</string>
     <string name="app_update_dialog_title">يتوفر Hafara %1$s</string>
-    <string name="app_update_dialog_no_notes">اطّلع على الجديد في هذا الإصدار في صفحة تنزيلات Spotube.</string>
+    <string name="app_update_dialog_no_notes">اطّلع على الجديد في هذا الإصدار في صفحة تنزيلات Hafara.</string>
     <string name="plugin_update_dialog_title">يتوفر %1$s %2$s</string>
     <string name="plugin_update_dialog_current_version">المثبت حاليًا: %1$s</string>
     <string name="plugin_update_dialog_no_notes">اطّلع على الجديد في هذا التحديث في صفحة الإضافة.</string>

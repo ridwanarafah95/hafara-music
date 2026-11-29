@@ -18,6 +18,12 @@
 package org.spotube.spotube.modules.update
 
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import com.composeunstyled.Text
 import com.mikepenz.markdown.m3.Markdown
@@ -41,27 +47,59 @@ fun AppUpdateDialog(
     update: AvailableAppUpdate,
     onDismiss: () -> Unit,
     onIgnore: () -> Unit,
-    onUpdate: () -> Unit) {
+    onUpdate: () -> Unit,
+    progress: Float? = null,
+    failed: Boolean = false,
+    onOpenPage: () -> Unit = {}) {
     MillenniumAlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.app_update_dialog_title, update.tag)) },
         content = {
-            if (update.releaseNotesMarkdown.isNotBlank()) {
-                SelectionContainer {
-                    Markdown(content = update.releaseNotesMarkdown)
+            androidx.compose.foundation.layout.Column(
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)
+            ) {
+                if (update.releaseNotesMarkdown.isNotBlank()) {
+                    SelectionContainer {
+                        Markdown(content = update.releaseNotesMarkdown)
+                    }
+                } else {
+                    Text(stringResource(Res.string.app_update_dialog_no_notes))
                 }
-            } else {
-                Text(stringResource(Res.string.app_update_dialog_no_notes))
+                // Hafara: in-app download progress
+                if (progress != null) {
+                    Text("Mengunduh pembaruan… ${(progress * 100).toInt()}%")
+                    val colors = org.spotube.millennium.theme.MillenniumTheme.colors
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.fillMaxWidth().height(6.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
+                            .background(colors.border)
+                    ) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(6.dp)
+                                .background(colors.accent)
+                        )
+                    }
+                }
+                if (failed) {
+                    Text("Unduhan gagal. Coba lagi, atau buka halaman unduhan.")
+                }
             }
         }) {
-        MillenniumButton(
-            onClick = onIgnore,
-            style = MillenniumButtonStyle.Secondary) {
-            Text(stringResource(Res.string.update_action_ignore))
+        if (failed) {
+            MillenniumButton(onClick = onOpenPage, style = MillenniumButtonStyle.Secondary) {
+                Text("Buka halaman")
+            }
+        } else {
+            MillenniumButton(
+                onClick = onIgnore,
+                enabled = progress == null,
+                style = MillenniumButtonStyle.Secondary) {
+                Text(stringResource(Res.string.update_action_ignore))
+            }
         }
-        MillenniumButton(onClick = onUpdate) {
-            Text(stringResource(Res.string.update_action_update))
+        MillenniumButton(onClick = onUpdate, enabled = progress == null) {
+            Text(if (failed) "Coba lagi" else stringResource(Res.string.update_action_update))
         }
     }
 }

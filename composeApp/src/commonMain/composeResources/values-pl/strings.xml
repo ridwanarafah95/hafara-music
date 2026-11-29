@@ -223,7 +223,7 @@
     <string name="settings_allow_remote_control_subtitle">Pozwól innym urządzeniom w tej samej sieci sterować odtwarzaniem po połączeniu.</string>
     <string name="settings_remote_device_name_title">Nazwa urządzenia do zdalnego sterowania</string>
     <string name="settings_remote_device_name_subtitle">Nazwa widoczna dla innych urządzeń podczas wykrywania. Obecnie: %1$s</string>
-    <string name="settings_remote_device_name_description">Wybierz przyjazną nazwę, którą zobaczą inne urządzenia w Twojej sieci, gdy wykryją tę instancję Spotube.</string>
+    <string name="settings_remote_device_name_description">Wybierz przyjazną nazwę, którą zobaczą inne urządzenia w Twojej sieci, gdy wykryją tę instancję Hafara.</string>
     <string name="settings_remote_device_name_placeholder">np. Hafara w salonie</string>
     <string name="settings_remote_device_name_default">nazwa hosta urządzenia</string>
     <string name="settings_playback_port_subtitle_current">Port używany przez serwer proxy odtwarzania. Obecnie: %1$d</string>
@@ -370,7 +370,7 @@
     <string name="update_action_ignore">Ignoruj</string>
     <string name="update_action_update">Aktualizuj</string>
     <string name="app_update_dialog_title">Dostępna jest wersja Hafara %1$s</string>
-    <string name="app_update_dialog_no_notes">Sprawdź nowości w tej wersji na stronie pobierania Spotube.</string>
+    <string name="app_update_dialog_no_notes">Sprawdź nowości w tej wersji na stronie pobierania Hafara.</string>
     <string name="plugin_update_dialog_title">Dostępna jest wersja %2$s wtyczki %1$s</string>
     <string name="plugin_update_dialog_current_version">Obecnie zainstalowana: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Sprawdź nowości w tej aktualizacji na stronie wtyczki.</string>

@@ -19,6 +19,7 @@ import org.spotube.spotube.modules.settings.components.SettingCardItem
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxUserRemove
 import org.spotube.spotube.resources.iconsax.IconsaxHeart
+import org.spotube.spotube.resources.iconsax.IconsaxInformation
 import org.spotube.spotube.openUrlInBrowser
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,29 @@ internal fun LazyListScope.accountSection() {
     settingsSectionHeader(Res.string.hafara_account_section)
     settingsSectionCard(items = listOf { SpotifyAccountCard() })
     item(key = "hafara_support") { HafaraSupportCard() }
+    item(key = "hafara_report") { HafaraReportCard() }
+}
+
+/** Hafara: share app/device info, the last crash and recent errors with the maker. */
+@Composable
+private fun HafaraReportCard() {
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
+        SettingCardItem(
+            title = "Laporkan masalah",
+            subtitle = "Kirim info perangkat dan catatan error agar masalah cepat diperbaiki. Tidak berisi kata sandi atau token.",
+            icon = {
+                SettingsItemIcon(Iconsax.IconsaxInformation, "Laporkan masalah", Color(0xFFE0A33A))
+            },
+            trailingContent = {
+                MillenniumButton(
+                    onClick = { runCatching { org.spotube.spotube.hafaraReportProblem() } },
+                    style = MillenniumButtonStyle.Secondary
+                ) {
+                    Text("Kirim", style = AppTheme.typography.labelLarge)
+                }
+            }
+        )
+    }
 }
 
 /** Hafara: voluntary support via the maker's Saweria page. The app stays free. */

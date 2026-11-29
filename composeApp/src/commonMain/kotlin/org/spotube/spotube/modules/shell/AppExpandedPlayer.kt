@@ -684,8 +684,42 @@ fun AppExpandedPlayer(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Hafara: sleep timer right on the player, showing the minutes left.
+                    val optionsState by playerOptionsViewModel.uiState
+                        .collectAsStateWithLifecycle()
+                    val timerLeft = optionsState.sleepTimerRemainingMs
+                    val timerInteraction = androidx.compose.runtime.remember {
+                        androidx.compose.foundation.interaction.MutableInteractionSource()
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .hafaraPress(timerInteraction)
+                            .clip(CircleShape)
+                            .clickable(
+                                interactionSource = timerInteraction,
+                                indication = null,
+                                onClick = playerOptionsViewModel::showSleepTimerDialog
+                            )
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                    ) {
+                        MillenniumIcon(
+                            Iconsax.InconsaxClock,
+                            contentDescription = stringResource(Res.string.player_sleep_timer),
+                            tint = if (timerLeft != null) AppTheme.colors.primary else AppTheme.colors.onSurfaceVariant
+                        )
+                        if (timerLeft != null) {
+                            Spacer(Modifier.size(6.dp))
+                            Text(
+                                text = "${(timerLeft + 59_999) / 60_000} mnt",
+                                style = AppTheme.typography.labelLarge,
+                                color = AppTheme.colors.primary
+                            )
+                        }
+                    }
                     MillenniumIconButton(
                         onClick = onQueue,
                         style = MillenniumIconButtonStyle.Quiet

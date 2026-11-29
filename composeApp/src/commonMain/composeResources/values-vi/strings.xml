@@ -358,7 +358,7 @@
     <string name="update_action_ignore">Bỏ qua</string>
     <string name="update_action_update">Cập nhật</string>
     <string name="app_update_dialog_title">Đã có Hafara %1$s</string>
-    <string name="app_update_dialog_no_notes">Xem có gì mới trong bản phát hành này trên trang tải xuống Spotube.</string>
+    <string name="app_update_dialog_no_notes">Xem có gì mới trong bản phát hành này trên trang tải xuống Hafara.</string>
     <string name="plugin_update_dialog_title">Đã có %1$s %2$s</string>
     <string name="plugin_update_dialog_current_version">Đang cài đặt: %1$s</string>
     <string name="plugin_update_dialog_no_notes">Xem có gì mới trong bản cập nhật này trên trang của plugin.</string>

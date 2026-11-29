@@ -32,6 +32,7 @@ class MyApplication : Application(), KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
+        HafaraCrash.install(this)
         Paths.init(this)
         initKoin {
             androidContext(this@MyApplication)
