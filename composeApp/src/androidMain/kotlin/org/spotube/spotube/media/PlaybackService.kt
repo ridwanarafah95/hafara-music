@@ -124,7 +124,26 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
 
         addSession(librarySession)
 
+        // Hafara: hemat baterai. Bila dijeda/diam 10 menit, layanan latar dihentikan
+        // (notifikasi hilang, sistem boleh tidur). Tekan play lagi = layanan hidup lagi.
+        audioPlayer.player.addListener(idleListener)
+        if (!audioPlayer.player.isPlaying) idleHandler.postDelayed(idleStop, IDLE_STOP_MS)
+
         Log.i(TAG, "Library session created")
+    }
+
+    private val idleHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val idleListener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            idleHandler.removeCallbacks(idleStop)
+            if (!isPlaying) idleHandler.postDelayed(idleStop, IDLE_STOP_MS)
+        }
+    }
+    private val idleStop = Runnable {
+        if (!audioPlayer.player.isPlaying) {
+            Log.i(TAG, "Idle for a while; stopping playback service to save battery")
+            pauseAllPlayersAndStopSelf()
+        }
     }
 
     /**
@@ -161,6 +180,8 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
 
     override fun onDestroy() {
         Log.i(TAG, "onDestroy")
+        idleHandler.removeCallbacks(idleStop)
+        audioPlayer.player.removeListener(idleListener)
         removeSession(librarySession)
         librarySession.release()
         super.onDestroy()
@@ -454,5 +475,6 @@ class PlaybackService : MediaLibraryService(), KoinComponent {
         private const val TAG = "PlaybackService"
         private const val CHANNEL_ID = "spotube_playback"
         private const val NOTIFICATION_ID = 1
+        private const val IDLE_STOP_MS = 10 * 60 * 1000L
     }
 }

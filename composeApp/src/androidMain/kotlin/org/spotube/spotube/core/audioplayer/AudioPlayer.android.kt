@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -94,6 +95,7 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
     private val _shuffleMode = MutableStateFlow(false)
     private val _playbackSpeed = MutableStateFlow(1.0f)
     private val _volume = MutableStateFlow(1.0f)
+    private val _isPlaying = MutableStateFlow(false)
     private val _completion = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val _error = MutableSharedFlow<Throwable>(extraBufferCapacity = 1)
 
@@ -146,16 +148,39 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
             }
         })
 
+        // Hafara: hemat baterai. Posisi hanya di-poll saat lagu benar-benar diputar
+        // (500 ms); saat jeda/diam loop tidur sampai pemutaran lanjut, jadi CPU tidak
+        // terus dibangunkan 4x per detik di latar belakang.
+        exoPlayer.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                _isPlaying.value = isPlaying
+                emitProgress()
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int
+            ) = emitProgress()
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) =
+                emitProgress()
+        })
+
         scope.launch {
             while (isActive && !disposed) {
-                _position.tryEmit(exoPlayer.currentPosition.milliseconds)
-                _duration.tryEmit(
-                    if (exoPlayer.duration > 0) exoPlayer.duration.milliseconds else Duration.ZERO
-                )
-                _bufferingPosition.tryEmit(exoPlayer.bufferedPosition.milliseconds)
-                delay(250)
+                emitProgress()
+                if (exoPlayer.isPlaying) delay(500) else _isPlaying.first { it }
             }
         }
+    }
+
+    private fun emitProgress() {
+        _position.tryEmit(exoPlayer.currentPosition.milliseconds)
+        _duration.tryEmit(
+            if (exoPlayer.duration > 0) exoPlayer.duration.milliseconds else Duration.ZERO
+        )
+        _bufferingPosition.tryEmit(exoPlayer.bufferedPosition.milliseconds)
     }
 
     private fun syncPlaybackState(playbackState: Int) {
