@@ -24,6 +24,14 @@ import org.spotube.millennium.composables.MillenniumBottomNavigationItem
 import org.spotube.millennium.composables.MillenniumIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -53,8 +61,28 @@ fun AppBottombar(
     libraryBadge: @Composable () -> Unit = { DownloadBadgeIndicator() }
 ) {
     val navTheme = rememberHafaraBottomNavTheme()
+    // Hafara: a short accent line slides (with a little spring) to the selected tab.
+    val tabList = bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>()
+    val selectedIndex = tabList.indexOfFirst { it.route == navigationState.topLevelRoute }.coerceAtLeast(0)
+    val indicator by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "tab-indicator")
+    val accent = MillenniumTheme.colors.accent
     MillenniumBottomNavigationBar(
-        modifier = modifier.background(MillenniumTheme.colors.background),
+        modifier = modifier.background(MillenniumTheme.colors.background).drawWithContent {
+            drawContent()
+            if (tabList.isNotEmpty()) {
+                val slot = size.width / tabList.size
+                val w = 26.dp.toPx()
+                val h = 3.dp.toPx()
+                drawRoundRect(
+                    color = accent,
+                    topLeft = Offset(slot * (indicator + 0.5f) - w / 2, 0f),
+                    size = Size(w, h),
+                    cornerRadius = CornerRadius(h / 2))
+            }
+        },
         theme = navTheme
     ) {
         bottombarTabs.filterIsInstance<NavigationItem.Tab<*>>()

@@ -41,11 +41,11 @@ actual fun VerticalScrollbar(
     CompositionLocalProvider(
         LocalScrollbarStyle provides ScrollbarStyle(
             minimalHeight = 16.dp,
-            thickness = 8.dp,
-            shape = RoundedCornerShape(4.dp),
+            thickness = 5.dp, // Hafara: thin mint bar
+            shape = RoundedCornerShape(3.dp),
             hoverDurationMillis = 300,
-            unhoverColor = colors.onSurface.copy(alpha = 0.18f),
-            hoverColor = colors.onSurface.copy(alpha = 0.4f))) {
+            unhoverColor = org.spotube.millennium.theme.MillenniumTheme.colors.accent.copy(alpha = 0.35f),
+            hoverColor = org.spotube.millennium.theme.MillenniumTheme.colors.accent)) {
         VerticalScrollbar(
             adapter = rememberScrollbarAdapter(listState),
             modifier = modifier.fillMaxHeight()
