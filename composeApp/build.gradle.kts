@@ -47,12 +47,12 @@ plugins {
 }
 
 val bundleId = "org.spotube.spotube"
-val version = "2.1.1" // Hafara Music version (fork of Spotube 6.0.0)
+val version = "2.2.0" // Hafara Music version (fork of Spotube 6.0.0)
 // Set to N to release <version>-beta.N (same app id, icons and name as stable); null for a plain stable release.
 // Installer metadata (packageVersion) must stay numeric, so it keeps using plain `version`.
 val betaNumber: Int? = null
 // Betas share the stable app id, so bump this for every beta: Android only updates to a higher versionCode.
-val buildNumber = 68
+val buildNumber = 70
 // Desktop icon channel; Android picks its icons via the stable/nightly product flavor. Use -Pnightly=true.
 val isNightly = providers.gradleProperty("nightly").map { it.toBoolean() }.getOrElse(false)
 val desktopIconDir = if (isNightly) "icons/nightly" else "icons/stable"
@@ -71,8 +71,8 @@ val isProductionBuild = providers.gradleProperty("production").map { it.toBoolea
         }
     }
 )
-val targetName = "Spotube"
-val homePageUrl = "https://spotube.cc"
+val targetName = "Hafara"
+val homePageUrl = "https://github.com/ridwanarafah95/hafara-music"
 val repositoryUrl = "https://github.com/ridwanarafah95/hafara-music"
 val appVersionName = if (betaNumber != null) "$version-beta.$betaNumber" else version
 val appBuildNumber = if (isNightly) nightlyBuildNumber else buildNumber
@@ -464,10 +464,10 @@ nucleus.application {
     )
 
     nativeDistributions {
-        packageName = bundleId
+        packageName = "Hafara"
         // User-facing name (.app bundle, DMG productName, Launchpad/Dock); packageName above is the reverse-DNS id.
         // The GraalVM DMG task reads only appName ?: packageName, not macOS.packageName
-        appName = if (isNightly) "Spotube Nightly" else "Spotube"
+        appName = if (isNightly) "Hafara Nightly" else "Hafara"
         packageVersion = version
         licenseFile = project.file("../LICENSE")
 
@@ -491,7 +491,7 @@ nucleus.application {
         linux {
             iconFile.set(project.file("$desktopIconDir/icon.png"))
             modules("jdk.security.auth")
-            debMaintainer = "Team Spotube <team.spotube@proton.me>"
+            debMaintainer = "Ridwan Arafah <noreply@github.com>"
             rpmLicenseType = "AGPL-3.0-or-later"
             // deb/rpm use the distro's shared libraries (only the AppImage bundles VLC). VLC is not
             // bundled on Linux otherwise, the webview needs WebKitGTK 4.1, and the window/tray/MPRIS
@@ -542,7 +542,7 @@ nucleus.application {
 
         macOS {
             iconFile.set(project.file("$desktopIconDir/icon.icns"))
-            bundleID = if (isNightly) "$bundleId.nightly" else bundleId
+            bundleID = if (isNightly) "com.hafara.music.nightly" else "com.hafara.music"
             dockName = appName
             notarization {
 
@@ -560,7 +560,7 @@ nucleus.application {
     // lives in `graalvm/` and is (re)collected by exercising the app under `runWithNativeAgent`.
     graalvm {
         isEnabled = true
-        imageName = "spotube"
+        imageName = "hafara"
         nativeImageConfigBaseDir.set(project.layout.projectDirectory.dir("graalvm"))
         // ProGuard is not used for native images; -Os is the size equivalent
         optimization = NativeImageOptimization.SIZE

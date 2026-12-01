@@ -18,4 +18,5 @@
 
 <resources>
     <color name="ic_launcher_background">#22D3C5</color>
+    <color name="hafara_splash_bg">#0F1519</color>
 </resources>

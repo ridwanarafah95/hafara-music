@@ -84,4 +84,27 @@ dark = Image.alpha_composite(vgrad(NIGHT_TOP, NIGHT_BOT), glyph(1.0, (46, 230, 2
 save(dark, IOS / "app-icon-1024-dark.png", S, rgb=True)
 tinted = Image.alpha_composite(Image.new("RGBA", (B, B), (0, 0, 0, 255)), glyph(1.0, white))
 save(tinted, IOS / "app-icon-1024-tinted.png", S, rgb=True)
+
+# Desktop (Windows / Linux / macOS packages): rounded square with a small margin.
+DESK = ROOT / "composeApp/icons/stable"
+desk = Image.new("RGBA", (B, B), (0, 0, 0, 0))
+inset = int(B * 0.06)
+desk.paste(sq.resize((B - 2 * inset, B - 2 * inset), Image.LANCZOS), (inset, inset))
+d512 = desk.resize((512, 512), Image.LANCZOS)
+d512.save(DESK / "icon.png")
+desk.resize((256, 256), Image.LANCZOS).save(DESK / "icon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+desk.resize((1024, 1024), Image.LANCZOS).save(DESK / "icon.icns")
+
+# Android TV launcher banner (320x180 dp, drawn at xhdpi 640x360): dark card, logo + name.
+from PIL import ImageFont
+bw, bh = 640, 360
+banner = Image.new("RGBA", (bw, bh), (15, 21, 25, 255))
+logo = sq.resize((200, 200), Image.LANCZOS)
+banner.paste(logo, (60, 80), logo)
+bd = ImageDraw.Draw(banner)
+font_path = ROOT / "composeApp/src/commonMain/composeResources/font"
+fonts = sorted(font_path.glob("*Bold*.ttf")) if font_path.exists() else []
+font = ImageFont.truetype(str(fonts[0]), 96) if fonts else ImageFont.load_default()
+bd.text((290, 180), "hafara", font=font, fill=(232, 238, 242, 255), anchor="lm")
+banner.save(RES / "drawable-xhdpi" / "hafara_tv_banner.png")
 print("ok")

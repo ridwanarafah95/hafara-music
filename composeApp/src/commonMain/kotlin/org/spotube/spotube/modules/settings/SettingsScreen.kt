@@ -50,6 +50,7 @@ import org.spotube.spotube.modules.settings.sections.appearanceSection
 import org.spotube.spotube.modules.settings.sections.cacheSection
 import org.spotube.spotube.modules.settings.sections.desktopSection
 import org.spotube.spotube.modules.settings.sections.downloadsSection
+import org.spotube.spotube.modules.settings.sections.hafaraAudioSection
 import org.spotube.spotube.modules.settings.sections.jamSection
 import org.spotube.spotube.modules.settings.sections.languageRegionSection
 import org.spotube.spotube.modules.settings.sections.playbackSection
@@ -151,6 +152,7 @@ private fun CompactSettingsContent(
                 downloadsSection(
                     settings = settings,
                     settingsViewModel = settingsViewModel)
+                hafaraAudioSection(settings, settingsViewModel)
                 if (isDesktopPlatform) {
                     desktopSection(
                         settings = settings,

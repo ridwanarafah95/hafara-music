@@ -41,7 +41,7 @@ fun LibraryAlbumsScreen(
             val data = current as? LibraryAlbumsState.Data
             if (data != null && data.items.isEmpty() && current !is LibraryAlbumsState.Data.LoadingMore) {
                 Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
+                    org.spotube.spotube.core.ui.component.HafaraEmptyState(
                         if (data.query.isNotBlank()) stringResource(
                             Res.string.library_albums_no_results,
                             data.query

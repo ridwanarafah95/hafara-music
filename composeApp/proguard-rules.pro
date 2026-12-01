@@ -115,3 +115,7 @@
 -keep class androidx.car.app.** { *; }
 -keep interface androidx.car.app.** { *; }
 -dontwarn androidx.car.app.**
+# Hafara: filekit's desktop image helper references a Skia overload missing in this Skiko version (unused).
+-dontwarn io.github.vinceglb.filekit.dialogs.compose.util.**
+# Hafara: ProGuard 7.9 optimizer crashes (NegativeStackSizeException) on some Compose coroutine lambdas; shrink only.
+-dontoptimize

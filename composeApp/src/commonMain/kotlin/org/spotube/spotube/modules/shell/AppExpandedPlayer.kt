@@ -121,6 +121,7 @@ import org.spotube.spotube.resources.iconsax.InconsaxClock
 import org.spotube.spotube.resources.iconsax.SwapHorizontal2
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.spotube.spotube.resources.iconsax.IconsaxShare
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -430,6 +431,23 @@ fun AppExpandedPlayer(
                         }
                     }
                     item {
+                        // Hafara: share a "Diputar di Hafara" story card for the current song.
+                        OptionTile(
+                            icon = Iconsax.IconsaxShare,
+                            label = "Bagikan ke Story",
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsSheet()
+                                val t = currentTrack ?: return@OptionTile
+                                scope.launch {
+                                    org.spotube.spotube.hafaraShareTrackCard(
+                                        title = t.title,
+                                        artist = t.artists.joinToString(", ") { it.name },
+                                        coverUrl = t.thumbnails?.maxByOrNull { it.width }?.url
+                                            ?: t.album?.thumbnails?.maxByOrNull { it.width }?.url)
+                                }
+                            })
+                    }
+                    item {
                         OptionTile(
                             icon = Iconsax.InconsaxClock,
                             label = stringResource(Res.string.player_sleep_timer),
@@ -573,7 +591,13 @@ fun AppExpandedPlayer(
                 )
             }
 
-            Column(modifier = Modifier.padding(top = 20.dp)) {
+            // Hafara: decorative equalizer bars; animates only while playing and on screen.
+            org.spotube.spotube.core.ui.component.HafaraVisualizer(
+                playing = playerUiState.isPlaying,
+                color = MillenniumTheme.colors.accent,
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp).height(22.dp))
+
+            Column(modifier = Modifier.padding(top = 8.dp)) {
                 org.spotube.spotube.core.ui.component.HafaraSeekBar(
                     activeColor = MillenniumTheme.colors.accent,
                     inactiveColor = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.22f),

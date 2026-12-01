@@ -89,7 +89,21 @@ data class UserSettings(
 
     // Support
     val supportRemindersEnabled: Boolean = false,
-    val lastSupportReminderEpochMs: Long = 0L)
+    val lastSupportReminderEpochMs: Long = 0L,
+
+    // Hafara
+    /** Version whose "Apa yang baru" was last shown; empty = fresh install (no dialog). */
+    val hafaraLastSeenVersion: String = "",
+    /** Equalizer preset key (see HafaraAudio.PRESETS); "off" = disabled. */
+    val hafaraEqPreset: String = "off",
+    /** Bass boost strength 0..1000. */
+    val hafaraBassBoost: Int = 0,
+    /** Crossfade length between songs in seconds, 0 = off. */
+    val hafaraCrossfadeSec: Int = 0,
+    /** Use lower audio quality on mobile data. */
+    val hafaraDataSaver: Boolean = false,
+    /** Send the anonymous active-device ping (see HafaraStats). */
+    val hafaraStats: Boolean = true)
 
 /** The public Group Jam room server. */
 const val DEFAULT_JAM_SERVER_URL = "https://jam.spotube.cc"

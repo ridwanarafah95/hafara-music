@@ -49,7 +49,7 @@ fun LibraryPlaylistsScreen(
                 if (data != null && data.items.isEmpty() && data.query.isNotBlank() &&
                     current !is LibraryPlaylistsState.Data.LoadingMore) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
+                        org.spotube.spotube.core.ui.component.HafaraEmptyState(
                             if (data.query.isNotBlank()) stringResource(
                                 Res.string.library_playlists_no_results,
                                 data.query

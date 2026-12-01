@@ -175,6 +175,9 @@ val sharedModules = module {
     // Updates
     single { AppUpdateService(get(), get()) } withOptions { createdAtStart() }
     single { PluginUpdateService(get(), get()) } withOptions { createdAtStart() }
+    // Hafara: local play history
+    single { org.spotube.spotube.modules.history.HafaraHistory(get(), get()) } withOptions { createdAtStart() }
+    single { org.spotube.spotube.modules.stats.HafaraStats(get(), get(), get(), get()) } withOptions { createdAtStart() }
 
     // Downloads
     singleOf(::DownloadManager)

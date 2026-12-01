@@ -1,0 +1,97 @@
+name: Hafara Music desktop (Windows, Linux, macOS)
+
+# Builds unsigned desktop installers. Start it by hand (Actions > Run workflow) or by pushing a v* tag.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+env:
+  COMPOSE_WEBVIEW_REPO: KRTirtho/ComposeNativeWebview
+  COMPOSE_WEBVIEW_COMMIT: b11ac748de1219f9432338c067a2c5dafef3072a
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            tasks: ":composeApp:packageReleaseExe :composeApp:packageReleaseMsi"
+          - os: ubuntu-22.04
+            name: linux
+            tasks: ":composeApp:packageReleaseDeb :composeApp:packageReleaseAppImage"
+          - os: macos-latest
+            name: macos
+            tasks: ":composeApp:packageReleaseDmg"
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout ComposeNativeWebview
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.COMPOSE_WEBVIEW_REPO }}
+          ref: ${{ env.COMPOSE_WEBVIEW_COMMIT }}
+          path: compose-webview
+
+      - name: Linux build libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            libdbus-1-dev libasound2-dev libfuse2 rpm fakeroot
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The Android plugin is applied to the whole project, so Gradle needs an SDK even for desktop tasks.
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      # composeApp/rust-toolchain.toml pins 1.99 (1.100 breaks Gobley); rustup installs it on first use.
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Publish compose-webview to mavenLocal
+        working-directory: compose-webview
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew publishToMavenLocal -x verifyPublicationCoordinates
+
+      - name: Install Rust toolchain from rust-toolchain.toml
+        working-directory: composeApp
+        shell: bash
+        run: rustup show
+
+      - name: Build installers
+        shell: bash
+        env:
+          ORG_GRADLE_PROJECT_buildNumber: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew ${{ matrix.tasks }} --no-daemon
+
+      - name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find composeApp/build -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.deb" -o -name "*.AppImage" -o -name "*.dmg" \) \
+            -path "*binaries*" -exec cp {} out/ \;
+          ls -la out
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: HafaraMusic-${{ matrix.name }}
+          path: out/*

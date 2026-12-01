@@ -20,6 +20,7 @@ import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxUserRemove
 import org.spotube.spotube.resources.iconsax.IconsaxHeart
 import org.spotube.spotube.resources.iconsax.IconsaxInformation
+import org.spotube.spotube.resources.iconsax.IconsaxRefreshArrow2
 import org.spotube.spotube.openUrlInBrowser
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
@@ -29,8 +30,43 @@ import spotube.composeapp.generated.resources.*
 internal fun LazyListScope.accountSection() {
     settingsSectionHeader(Res.string.hafara_account_section)
     settingsSectionCard(items = listOf { SpotifyAccountCard() })
+    item(key = "hafara_update") { HafaraUpdateCard() }
     item(key = "hafara_support") { HafaraSupportCard() }
     item(key = "hafara_report") { HafaraReportCard() }
+}
+
+/** Hafara: manual update check; a found update opens the regular update dialog. */
+@Composable
+private fun HafaraUpdateCard() {
+    val service: org.spotube.spotube.modules.update.AppUpdateService = org.koin.compose.koinInject()
+    val state by service.manualCheck.collectAsStateWithLifecycle()
+    val checking = state == org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.Checking
+    val status = when (state) {
+        org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.Idle -> "Ketuk Cek untuk mencari versi baru."
+        org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.Checking -> "Sedang mengecek…"
+        org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.UpToDate -> "Sudah versi terbaru."
+        org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.Found -> "Versi baru tersedia."
+        org.spotube.spotube.modules.update.AppUpdateService.ManualCheck.Failed -> "Gagal mengecek. Periksa internet lalu coba lagi."
+    }
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
+        SettingCardItem(
+            title = "Cek update",
+            subtitle = "Versi ${org.spotube.spotube.AppBuildInfo.VERSION} · $status",
+            icon = {
+                SettingsItemIcon(Iconsax.IconsaxRefreshArrow2, "Cek update", Color(0xFF22D3C5))
+            },
+            onClick = { service.checkNow() },
+            trailingContent = {
+                MillenniumButton(
+                    onClick = { service.checkNow() },
+                    enabled = !checking,
+                    style = MillenniumButtonStyle.Secondary
+                ) {
+                    Text(if (checking) "Mengecek…" else "Cek", style = AppTheme.typography.labelLarge)
+                }
+            }
+        )
+    }
 }
 
 /** Hafara: share app/device info, the last crash and recent errors with the maker. */

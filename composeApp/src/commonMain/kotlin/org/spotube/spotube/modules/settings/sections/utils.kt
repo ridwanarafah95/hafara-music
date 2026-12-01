@@ -92,6 +92,21 @@ internal val downloadFormatPresets = listOf(
             AudioQuality.Lossless(sampleRate = 44_100, channels = 2),
             AudioQuality.Lossless(sampleRate = 48_000, channels = 2))))
 
+/** Hafara: header with a literal title (Hafara sections are Indonesian-only). */
+internal fun LazyListScope.settingsSectionHeaderText(title: String) {
+    item {
+        Text(
+            text = title.uppercase(),
+            style = AppTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp),
+            fontWeight = FontWeight.Bold,
+            color = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 4.dp)
+        )
+    }
+}
+
 internal fun LazyListScope.settingsSectionHeader(title: StringResource) {
     item {
         Text(

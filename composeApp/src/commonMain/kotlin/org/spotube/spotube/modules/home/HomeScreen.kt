@@ -308,6 +308,9 @@ private fun HomeContent(
                 if (quickItems.size >= 2) {
                     item { QuickAccessGrid(items = quickItems) }
                 }
+                // Hafara: local history rows (render nothing until there is enough history).
+                item(key = "hafara_continue") { HafaraContinueListening() }
+                item(key = "hafara_recap") { HafaraRecapCard() }
 
                 // Hafara: the big featured card is hidden (user request). To bring it back,
                 // restore the FeaturedCarousel(items = state.featuredItems) block here.

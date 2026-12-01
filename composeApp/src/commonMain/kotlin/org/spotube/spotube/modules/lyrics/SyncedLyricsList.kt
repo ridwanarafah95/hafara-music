@@ -170,12 +170,25 @@ private fun ImmersiveLyricLine(
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
-        style = AppTheme.typography.headlineSmall.copy(
-            fontWeight = FontWeight.Bold,
-            color = color
-        ),
+        style = AppTheme.typography.headlineSmall.let { base ->
+            base.copy(
+                fontWeight = FontWeight.Bold,
+                color = color,
+                fontSize = base.fontSize * HafaraLyricsScale.value,
+                lineHeight = base.lineHeight * HafaraLyricsScale.value)
+        },
         textAlign = TextAlign.Center
     )
+}
+
+/** Hafara: text size of the full-screen lyrics (1x, 1.25x, 1.5x), kept for the session. */
+object HafaraLyricsScale {
+    private val steps = listOf(1f, 1.25f, 1.5f)
+    private val state = androidx.compose.runtime.mutableStateOf(1f)
+    val value: Float get() = state.value
+    fun next() {
+        state.value = steps[(steps.indexOf(state.value) + 1) % steps.size]
+    }
 }
 
 /** Fades the top and bottom [fade] of the content to transparent. */

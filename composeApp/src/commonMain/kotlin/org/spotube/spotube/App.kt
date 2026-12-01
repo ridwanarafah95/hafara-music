@@ -22,6 +22,12 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -203,6 +209,40 @@ fun App(
         }
     }
 
+    // Hafara: apply equalizer / bass boost / fade only when they change (no polling).
+    LaunchedEffect(userSettings.hafaraEqPreset, userSettings.hafaraBassBoost) {
+        val preset = userSettings.hafaraEqPreset
+        org.spotube.spotube.hafaraApplyAudioFx(
+            enabled = preset != "off" || userSettings.hafaraBassBoost > 0,
+            bands = org.spotube.spotube.modules.settings.sections.HafaraAudio.levels(preset),
+            bassBoost = userSettings.hafaraBassBoost)
+    }
+    LaunchedEffect(userSettings.hafaraCrossfadeSec) {
+        org.spotube.spotube.hafaraSetCrossfade(userSettings.hafaraCrossfadeSec)
+    }
+    // Hafara: tell the anonymous stats ping whether the window is in the foreground.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) {
+        org.spotube.spotube.modules.stats.HafaraAppVisible.state.value = true
+        onPauseOrDispose { org.spotube.spotube.modules.stats.HafaraAppVisible.state.value = false }
+    }
+
+    // Hafara: show "Apa yang baru" once per version.
+    var whatsNew by remember { mutableStateOf<List<String>?>(null) }
+    val hafaraDatabase: org.spotube.spotube.core.db.Database = koinInject()
+    LaunchedEffect(Unit) {
+        val current = settingsRepository.getCurrentSettings()
+        val version = org.spotube.spotube.AppBuildInfo.VERSION
+        if (current.hafaraLastSeenVersion != version) {
+            // Older versions never stored this field, so an update from 2.1.x also sees "";
+            // a brand-new install skips the dialog.
+            val existing = hafaraDatabase.isExistingInstall
+            if (current.hafaraLastSeenVersion.isNotEmpty() || existing) {
+                whatsNew = org.spotube.spotube.modules.update.HafaraChangelog.notesFor(version)
+            }
+            settingsRepository.updateSettings(current.copy(hafaraLastSeenVersion = version))
+        }
+    }
+
     // The app always renders the shell + NavDisplay; onboarding is just the start destination.
     // When it is completed the destination flips to Home and the navigation state is rebuilt.
     val startRoute = if (showOnboarding) Routes.Welcome else Routes.Home
@@ -248,9 +288,31 @@ fun App(
                             Routes.WebView -> WebViewScreen(koinInject())
                             else -> {}
                         }
+                        // Hafara: offline banner (driven by a network callback, no polling).
+                        val online by org.spotube.spotube.hafaraOnline.collectAsStateWithLifecycle()
+                        androidx.compose.animation.AnimatedVisibility(
+                            visible = !online,
+                            modifier = Modifier.align(androidx.compose.ui.Alignment.TopCenter)
+                                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                        ) {
+                            com.composeunstyled.Text(
+                                "Offline · lagu yang sudah diunduh tetap bisa diputar",
+                                style = org.spotube.spotube.core.ui.theming.AppTheme.typography.labelSmall,
+                                color = androidx.compose.ui.graphics.Color.White,
+                                modifier = Modifier.padding(top = 6.dp)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
+                                    .background(androidx.compose.ui.graphics.Color(0xE6303640))
+                                    .padding(horizontal = 14.dp, vertical = 6.dp))
+                        }
                     }
                 }
                 content()
+                whatsNew?.let { notes ->
+                    org.spotube.spotube.modules.update.HafaraWhatsNewDialog(
+                        version = org.spotube.spotube.AppBuildInfo.VERSION,
+                        notes = notes,
+                        onDismiss = { whatsNew = null })
+                }
                 availableAppUpdate?.let { update ->
                     val updateProgress by appUpdateService.installProgress.collectAsState()
                     val updateFailed by appUpdateService.installFailed.collectAsState()

@@ -114,6 +114,9 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
 
     private var lastPlaybackState = Player.STATE_IDLE
 
+    /** Hafara: fade multiplier for the song-to-song fade (1 = none). */
+    private var fadeFactor = 1f
+
     init {
         exoPlayer.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -144,9 +147,15 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
             }
 
             override fun onVolumeChanged(volume: Float) {
-                _volume.tryEmit(volume)
+                // Hafara: the fade multiplier is not the user's volume.
+                if (fadeFactor >= 1f) _volume.tryEmit(volume)
+            }
+
+            override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                org.spotube.spotube.HafaraAudioFx.sessionId = audioSessionId
             }
         })
+        org.spotube.spotube.HafaraAudioFx.sessionId = exoPlayer.audioSessionId
 
         // Hafara: hemat baterai. Posisi hanya di-poll saat lagu benar-benar diputar
         // (500 ms); saat jeda/diam loop tidur sampai pemutaran lanjut, jadi CPU tidak
@@ -170,9 +179,29 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
         scope.launch {
             while (isActive && !disposed) {
                 emitProgress()
-                if (exoPlayer.isPlaying) delay(500) else _isPlaying.first { it }
+                val fading = updateFade()
+                if (exoPlayer.isPlaying) delay(if (fading) 100 else 500) else _isPlaying.first { it }
             }
         }
+    }
+
+    /** Fades out the last and in the first few seconds of each song. Returns true near an edge. */
+    private fun updateFade(): Boolean {
+        val window = org.spotube.spotube.HafaraAudioFx.crossfadeMs
+        val pos = exoPlayer.currentPosition
+        val dur = exoPlayer.duration
+        val target = if (window <= 0 || !exoPlayer.isPlaying) 1f else {
+            val fadeIn = (pos.toFloat() / window).coerceIn(0f, 1f)
+            val fadeOut = if (dur > 0 && exoPlayer.hasNextMediaItem())
+                ((dur - pos).toFloat() / window).coerceIn(0f, 1f) else 1f
+            minOf(fadeIn, fadeOut).coerceAtLeast(0.02f)
+        }
+        if (target != fadeFactor) {
+            fadeFactor = target
+            exoPlayer.volume = _volume.value * fadeFactor
+        }
+        if (window <= 0) return false
+        return pos < window + 300 || (dur > 0 && dur - pos < window + 600)
     }
 
     private fun emitProgress() {
@@ -440,7 +469,7 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
     actual override suspend fun setVolume(volume: Float) {
         withContext(Dispatchers.Main) {
             val clamped = volume.coerceIn(0f, 1f)
-            exoPlayer.setVolume(clamped)
+            exoPlayer.setVolume(clamped * fadeFactor)
             _volume.tryEmit(clamped)
         }
     }

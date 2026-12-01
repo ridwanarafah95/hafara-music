@@ -137,7 +137,13 @@ class StreamingUrlRepository(
         val trackId = track.id
         val settings = settingsRepository.userSettings.value
         val preferredFormat = request?.format ?: settings.streamingMusicFormat
-        val preferredQuality = request?.quality ?: settings.streamingMusicQuality
+        // Hafara: data saver caps playback at 96 kbps on metered networks.
+        val preferredQuality = request?.quality ?: settings.streamingMusicQuality.let { q ->
+            val lossy = q as? org.spotube.plugin_interfaces.plugin_apis.audio.AudioQuality.Lossy
+            if (settings.hafaraDataSaver && org.spotube.spotube.hafaraIsMetered() &&
+                (lossy == null || lossy.bitrate > 96_000)
+            ) org.spotube.plugin_interfaces.plugin_apis.audio.AudioQuality.Lossy(bitrate = 96_000) else q
+        }
         // The URL cache holds what *playback* resolved; a download with other prefs must not
         // read it, nor replace it with a stream playback didn't ask for.
         val useUrlCache = request == null

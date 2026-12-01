@@ -62,7 +62,27 @@ class AppUpdateService(
         }
     }
 
-    private suspend fun checkForUpdate() {
+    /** Hafara: state of the manual "Cek update" button in Settings. */
+    enum class ManualCheck { Idle, Checking, UpToDate, Found, Failed }
+
+    private val _manualCheck = MutableStateFlow(ManualCheck.Idle)
+    val manualCheck: StateFlow<ManualCheck> = _manualCheck.asStateFlow()
+
+    /** Hafara: check now from Settings; ignores a version the user skipped earlier. */
+    fun checkNow() {
+        if (_manualCheck.value == ManualCheck.Checking) return
+        _manualCheck.value = ManualCheck.Checking
+        scope.launch {
+            _manualCheck.value = when (checkForUpdate(manual = true)) {
+                true -> ManualCheck.Found
+                false -> ManualCheck.UpToDate
+                null -> ManualCheck.Failed
+            }
+        }
+    }
+
+    /** Returns true if an update was found, false if up to date, null on error. */
+    private suspend fun checkForUpdate(manual: Boolean = false): Boolean? {
         try {
             // Read directly from DataStore so the check honors persisted preferences,
             // rather than the repository StateFlow's default value during startup.
@@ -70,22 +90,29 @@ class AppUpdateService(
             // Hafara: always check (the toggle is hidden); RELEASES_API_URL points at the Hafara repo.
 
             val currentVersion = AppReleaseSelector.parseTag(AppBuildInfo.VERSION)
-                ?: return logger.w { "Ignoring update check for invalid app version: ${AppBuildInfo.VERSION}" }
+                ?: run {
+                    logger.w { "Ignoring update check for invalid app version: ${AppBuildInfo.VERSION}" }
+                    return null
+                }
 
             val releases = httpClient.get(AppBuildInfo.RELEASES_API_URL) {
                 header(HttpHeaders.Accept, "application/vnd.github+json")
                 header(HttpHeaders.UserAgent, "HafaraMusic/${AppBuildInfo.VERSION}")
             }.body<List<GitHubRelease>>()
 
-            val release = AppReleaseSelector.select(currentVersion, releases, settings.ignoredAppUpdateVersion)
+            val ignored = if (manual) null else settings.ignoredAppUpdateVersion
+            val release = AppReleaseSelector.select(currentVersion, releases, ignored)
             if (release != null) {
                 _availableUpdate.value = AvailableAppUpdate(
                     tag = release.tagName,
                     releaseNotesMarkdown = release.body.orEmpty(),
                     assets = release.assets.map { it.name to it.downloadUrl })
+                return true
             }
+            return false
         } catch (e: Exception) {
             logger.w(e) { "Failed to check for app updates" }
+            return null
         }
     }
 

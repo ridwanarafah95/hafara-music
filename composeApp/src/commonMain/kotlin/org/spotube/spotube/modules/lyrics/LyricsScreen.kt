@@ -136,7 +136,15 @@ fun LyricsScreen(
                         ) { Text(stringResource(Res.string.lyrics_mode_plain)) }
                     }
                 }
-                Spacer(Modifier.width(48.dp))
+                // Hafara: cycle the lyrics text size.
+                Box(Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+                    MillenniumIconButton(
+                        onClick = { HafaraLyricsScale.next() },
+                        style = MillenniumIconButtonStyle.Quiet
+                    ) {
+                        Text("Aa", style = AppTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
+                }
             }
 
             if (isWide) {

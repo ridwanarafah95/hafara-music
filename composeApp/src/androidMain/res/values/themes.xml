@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hafara: dark launch window so the app opens without a white flash. -->
+<resources>
+    <style name="Theme.Hafara" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hafara_splash_bg</item>
+        <item name="android:statusBarColor">@color/hafara_splash_bg</item>
+        <item name="android:navigationBarColor">@color/hafara_splash_bg</item>
+    </style>
+</resources>

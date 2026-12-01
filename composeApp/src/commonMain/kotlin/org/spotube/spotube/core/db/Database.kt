@@ -77,6 +77,13 @@ class Database(val paths: Paths) {
         )
     }
 
+    /** Hafara: play history (last 500 plays) for "Lanjutkan putar" and the monthly recap. */
+    val hafaraHistoryDataStore: DataStore<Preferences> by lazy {
+        PreferenceDataStoreFactory.createWithPath(
+            produceFile = { dropIfOversized("${paths.getApplicationDataDirPath()}/hafara_history.preferences_pb".toPath()) }
+        )
+    }
+
     val windowStateDataStore: DataStore<Preferences> by lazy {
         PreferenceDataStoreFactory.createWithPath(
             produceFile = { "${paths.getApplicationDataDirPath()}/spotube_window.preferences_pb".toPath() }
