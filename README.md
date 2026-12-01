@@ -1,57 +1,44 @@
 <div align="center">
-  <img width="600" src="assets/branding/spotube_banner.png" alt="Spotube Logo">
+  <img width="160" src="branding/hafara-music-logo.png" alt="Hafara Music logo">
 
-A cross-platform extensible open-source music streaming platform.<br>
-Bring your own music metadata/playlist/audio-source with plugins created by community or by
-yourself. A small step towards the decentralized music streaming era!
+# Hafara Music
 
-<a href="https://spotube.cc"><img alt="Visit the website" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/documentation/website_vector.svg"></a>
-<a href="https://discord.gg/uJ94vxB6vg"><img alt="Discord Server" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/social/discord-plural_vector.svg"></a>
+A free, ad-free music streaming app for Android, Android TV, Windows, Linux, macOS, and iPhone.<br>
+Based on [Spotube](https://github.com/KRTirtho/spotube) (AGPL-3.0).
 
-<a href="https://patreon.com/krtirtho"><img alt="Support me on Patron" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/donate/patreon-singular_vector.svg"></a>
-<a href="https://www.buymeacoffee.com/krtirtho"><img alt="Buy me a Coffee" height="56" src="https://cdn.jsdelivr.net/npm/@intergrav/devins-badges@3/assets/cozy/donate/buymeacoffee-singular_vector.svg"></a>
-
-[![HackerNews](https://hackerbadge.vercel.app/api?id=39066136&type=dark)](https://news.ycombinator.com/item?id=39066136)
-
-<a href="https://opencollective.com/spotube"><img src="https://opencollective.com/spotube/donate/button.png?color=blue" alt="Donate to our Open Collective" height="45"></a>
+</div>
 
 ---
 
-![Spotube Desktop](assets/feature-graphics/readme-hero.png)
-![Spotube Mobile](assets/feature-graphics/readme-mobile.png)
-
-****</div>
-
 ## 🌃 Features
 
-- 🧩 Plugin powered, supports any platform or custom music service through plugins.
-- 🗺️ Community driven plugins for popular platforms or create your own.
-- ⬇️ Freely downloadable tracks with tagged **metadata**.
-- 🖥️ 📱 Cross-platform support.
-- 🪶 Small size & less data usage.
-- 🕒 Time synced lyrics regardless of the plugin support.
-- ✋ No telemetry, diagnostics or user data collection.
-- 🚀 Native performance.
-- 📖 Open source/libre software.
-- 🔉 Playback control is done locally, not on the server.
+- 🎵 Time-synced lyrics that follow the song, with adjustable text size.
+- 🎨 Player colors taken from the album cover.
+- 🎚️ Equalizer presets, bass boost, and crossfade between songs.
+- 🕒 Play history, "Continue listening", and a monthly recap.
+- 📲 Share a "Playing on Hafara" story card for the current song.
+- 📶 Data saver on mobile data, and an offline banner.
+- 💾 Back up and restore settings and history to a file.
+- 📺 Android TV support with remote control navigation.
+- 🧩 Plugin based sources and metadata, as in Spotube.
+- 📖 Open source under AGPL-3.0.
 
 ### ⬇️ Download
 
-Download Spotube from the Official Website: https://spotube.cc
+Get the latest release from the [Releases page](https://github.com/ridwanarafah95/hafara-music/releases/latest).
 
-### 🔄 Nightly Builds
+- **Android phone:** `HafaraMusic-<version>.apk` (smaller, 64-bit ARM phones).
+- **Android TV, old 32-bit devices, and everything else:** `HafaraMusic-<version>-universal.apk`.
 
-Grab the latest nightly builds of
-Spotube [from the Offical Website](https://spotube.cc/downloads/nightly).
-
+The in-app update check picks the right file for your device.
 <details>
 <summary>
 <h3 style="display: inline;">🕳️ Building from source [Click to expand]</h3>
 </summary>
 <hr/>
-<a href="https://github.com/team-spotube/spotube/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/KRTirtho/spotube/spotube-release-binary.yml?+label=Build%20Status"></a>
+<a href="https://github.com/ridwanarafah95/hafara-music/actions"><img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/ridwanarafah95/hafara-music/hafara-desktop.yml?label=Build%20Status"></a>
 
-Spotube is a Compose Multiplatform app.
+Hafara Music is a Compose Multiplatform app (a fork of Spotube).
 
 ### 1. Prerequisites
 
@@ -61,7 +48,7 @@ Spotube is a Compose Multiplatform app.
 - **Android SDK**, only for Android builds.
 - **[ComposeNativeWebview](https://github.com/kdroidFilter/ComposeNativeWebview)**, which isn't on
   Maven Central yet. Clone it at the commit pinned as `COMPOSE_WEBVIEW_COMMIT` in [
-  `spotube-release-binary.yml`](.github/workflows/spotube-release-binary.yml) and run
+  `hafara-desktop.yml`](.github/workflows/hafara-desktop.yml) and run
   `./gradlew publishToMavenLocal` in it.
 - **Linux only: runtime libraries, including VLC.** Needed to run the app, including
   `:composeApp:run`:
@@ -117,7 +104,7 @@ Build and launch in one step
 ./gradlew :composeApp:runGraalvmNativeDistributable
 ```
 
-Keep the `spotube` binary next to the libraries it was built with; it loads them from its own
+Keep the `hafara` binary next to the libraries it was built with; it loads them from its own
 folder.
 
 **Installers** (each OS builds only its own):
@@ -186,7 +173,7 @@ Android picks the Rust profile from its build type.
 
 ### 6. Releases
 
-Run [`spotube-release-binary.yml`](.github/workflows/spotube-release-binary.yml) manually
+Run [`hafara-desktop.yml`](.github/workflows/hafara-desktop.yml) manually
 (`workflow_dispatch`) as `stable`, `beta` or `nightly`.
 
 - **Beta:** the stable build as a draft, tagged `v<version>-beta.N`. Set `betaNumber` in
@@ -219,7 +206,7 @@ Run [`spotube-release-binary.yml`](.github/workflows/spotube-release-binary.yml)
 **Plugins**
 - [Zipline](https://github.com/cashapp/zipline): runs the JS plugins
 
-## 👥 The Spotube team
+## 👥 The Spotube team (upstream)
 
 - [Kingkor Roy Tirtho](https://github.com/team-spotube) - The Founder, Maintainer and Lead Developer
 - [Owen Connor](https://github.com/owencz1998) - The Cool Discord Moderator
@@ -228,6 +215,6 @@ Run [`spotube-release-binary.yml`](.github/workflows/spotube-release-binary.yml)
 
 ## 💼 License
 
-Spotube is open source and licensed under the [AGPL-3.0-or-later](/LICENSE) License.
+Hafara Music is a fork of Spotube and, like it, is open source under the [AGPL-3.0-or-later](/LICENSE) License. Hafara Music's changes are licensed the same way.
 
-<div align="center"><h4>© Copyright Spotube 2026</h4></div>
+<div align="center"><h4>© 2026 Hafara Music, based on Spotube</h4></div>
