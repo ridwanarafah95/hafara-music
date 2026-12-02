@@ -371,9 +371,10 @@ class PluginManager(
 
     @OptIn(org.jetbrains.compose.resources.ExperimentalResourceApi::class)
     private suspend fun installBundledPluginOnce() {
+        // v8 = Spotify plugin with login that also accepts email-code redirects.
         // v4 = Spotify plugin 1.1.2 (Hafara build: only tolerates null artist biography).
         // v5 = + Liked Songs read via fetchLibraryTracks. v6 = accepts me.library.tracks shape.
-        val marker = pluginsDir / ".hafara-bundled-v7".toPath()
+        val marker = pluginsDir / ".hafara-bundled-v8".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
         val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
@@ -393,7 +394,7 @@ class PluginManager(
             )
         }
         if (!FileSystem.SYSTEM.exists(pluginsDir)) FileSystem.SYSTEM.createDirectories(pluginsDir)
-        FileSystem.SYSTEM.write(marker) { writeUtf8("4") }
+        FileSystem.SYSTEM.write(marker) { writeUtf8("8") }
         logger.i { "Bundled plugin ready: ${plugin.name} for $missing" }
     }
 
