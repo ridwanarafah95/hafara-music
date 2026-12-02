@@ -374,7 +374,7 @@ class PluginManager(
         // v8 = Spotify plugin with login that also accepts email-code redirects.
         // v4 = Spotify plugin 1.1.2 (Hafara build: only tolerates null artist biography).
         // v5 = + Liked Songs read via fetchLibraryTracks. v6 = accepts me.library.tracks shape.
-        val marker = pluginsDir / ".hafara-bundled-v9".toPath()
+        val marker = pluginsDir / ".hafara-bundled-v10".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
         val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }
@@ -394,7 +394,7 @@ class PluginManager(
             )
         }
         if (!FileSystem.SYSTEM.exists(pluginsDir)) FileSystem.SYSTEM.createDirectories(pluginsDir)
-        FileSystem.SYSTEM.write(marker) { writeUtf8("9") }
+        FileSystem.SYSTEM.write(marker) { writeUtf8("10") }
         logger.i { "Bundled plugin ready: ${plugin.name} for $missing" }
     }
 

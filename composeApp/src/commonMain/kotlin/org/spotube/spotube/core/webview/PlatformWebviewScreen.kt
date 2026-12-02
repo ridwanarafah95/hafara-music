@@ -56,7 +56,6 @@ import compose.icons.FeatherIcons
 import compose.icons.feathericons.ChevronLeft
 import compose.icons.feathericons.ChevronRight
 import compose.icons.feathericons.X
-import org.spotube.spotube.core.tools.user_agents.UserAgents
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import dev.nucleusframework.webview.jsbridge.IJsMessageHandler
 import dev.nucleusframework.webview.jsbridge.JsMessage
@@ -93,11 +92,7 @@ fun PlatformWebViewScreen(webViewController: WebViewController) {
 
     val state = remember {
         WebViewState(
-            webViewController.getWebContent(
-                additionalHttpHeaders = mapOf(
-                    "User-Agent" to UserAgents.random()
-                )
-            )
+            webViewController.getWebContent()
         )
     }.apply {
         this.content = webViewController.getWebContent()

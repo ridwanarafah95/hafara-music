@@ -23,6 +23,13 @@ import android.webkit.WebView
 import dev.nucleusframework.webview.web.WebViewState
 
 actual fun platformWebviewConfig(webView: WebViewState, pluginId: String?) {
+    // Hafara: one consistent user agent for the whole sign-in. The default Android WebView agent has
+    // "; wv" and "Version/x" in it, and a random agent on the first request only (the old way) made
+    // later requests (the code step) look different. iOS already does this with customUserAgentString.
+    val appContext = org.koin.core.context.GlobalContext.get().get<android.content.Context>().applicationContext
+    webView.webSettings.customUserAgentString = android.webkit.WebSettings.getDefaultUserAgent(appContext)
+        .replace("; wv", "")
+        .replace(Regex("Version/\\d+\\.\\d+ "), "")
     val nativeWebView = webView.webView?.nativeWebView as? WebView ?: return
     nativeWebView.settings.domStorageEnabled = true
 }
