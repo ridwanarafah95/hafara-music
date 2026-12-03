@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sinkron Lirik Abadi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet studio tool, one job: tap when each lyric line starts.
+   IDEA: a code editor at night, the lyric line as the line being typed.
+   PICTURE: the big current lyric with its glowing cursor and the tap pad.
+   COLOUR and TYPE: editor night #07080c, syntax colours (gold, cyan, magenta); JetBrains Mono + Inter.
+   LAYOUT: one column: file + player, big lyric, tap pad, line list, result. */
+:root{color-scheme:dark;--bg:#07080c;--panel:#0f1218;--line:#1c212b;--ink:#e6edf3;--dim:#7d8590;--gold:#ffd866;--cyan:#4fc1ff;--mag:#ff79c6;--green:#a5e075}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 60px}
+h1{font:700 32px/1.05 'JetBrains Mono',monospace;margin:0 0 8px;text-wrap:balance}
+h1 .ts{color:var(--cyan)}
+p{margin:0 0 14px;color:var(--dim);max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label.file{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:2px dashed #2a3140;border-radius:12px;cursor:pointer;font-weight:600}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+label.file:focus-within{outline:2px solid var(--cyan);outline-offset:2px}
+audio{width:100%;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button,select{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #2a3140;background:#161a22;color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.stage{position:relative;text-align:center;padding:26px 12px 18px;border-radius:16px;background:radial-gradient(ellipse at 50% 40%,#141a26,#07080c 75%);border:1px solid var(--line);margin-bottom:16px}
+.next{font:400 14px Inter;color:var(--dim)}
+.lyric{font:700 clamp(26px,7vw,44px)/1.15 'JetBrains Mono',monospace;color:var(--gold);text-shadow:0 0 18px #ffd86677;margin:10px 0 6px;min-height:1.2em}
+.lyric::after{content:'';display:inline-block;width:.12em;height:.9em;margin-left:.08em;vertical-align:-.08em;background:currentColor;box-shadow:0 0 12px currentColor;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.after{font:400 15px 'JetBrains Mono',monospace;color:#4b5363}
+.tap{display:block;width:100%;min-height:120px;margin-top:16px;border-radius:16px;border:0;background:linear-gradient(180deg,#ffd866,#f0b429);color:#1a1300;font:700 26px Inter;box-shadow:0 8px 30px #ffd86633}
+.tap:active{transform:scale(.98)}
+.tap small{display:block;font:400 14px Inter;opacity:.7}
+ol{list-style:none;margin:0;padding:0;font:400 15px 'JetBrains Mono',monospace}
+li{display:flex;gap:12px;padding:8px 6px;border-bottom:1px solid var(--line);align-items:baseline}
+li .n{width:2ch;color:#3b4252;text-align:right;flex:none}
+li .t{flex:1}
+li .s{color:var(--green);white-space:nowrap}
+li.cur{background:#ffd86612}li.cur .t{color:var(--gold)}
+li.done .t{color:var(--ink)}li:not(.done):not(.cur) .t{color:var(--dim)}
+li.play .t{color:var(--mag);text-shadow:0 0 10px #ff79c688}
+textarea{width:100%;min-height:90px;background:#05060a;color:var(--green);border:1px solid var(--line);border-radius:10px;padding:10px;font:400 14px 'JetBrains Mono',monospace}
+.note{font-size:14px;color:var(--dim);margin-top:8px}
+.ok{color:var(--green)}
+@media (prefers-reduced-motion:reduce){.lyric::after{animation:none}}
+</style></head>
+<body>
+<div class="wrap">
+  <h1><span class="ts">sync</span>(abadi)</h1>
+  <p>Putar lagunya, lalu tekan tombol kuning (atau Spasi) tepat saat setiap baris mulai dinyanyikan. Setelah selesai, salin hasilnya dan kirim ke Claude.</p>
+
+  <div class="card">
+    <label class="file" id="fileLbl"><input type="file" id="file" accept="audio/*"><span id="fileTxt">Pilih file mp3 lagunya</span></label>
+    <audio id="au" controls preload="auto"></audio>
+    <div class="row">
+      <button id="jump">Lompat ke 0:58 (sebelum reff)</button>
+      <select id="rate" aria-label="Kecepatan putar">
+        <option value="1">Kecepatan 1×</option><option value="0.85">0,85×</option><option value="0.7">0,7× (lebih mudah)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="next" id="hint">Tekan saat baris ini mulai dinyanyikan</div>
+    <div class="lyric" id="lyric"></div>
+    <div class="after" id="after"></div>
+    <button class="tap" id="tap">TAP<small>Spasi</small></button>
+    <div class="row" style="justify-content:center">
+      <button id="undo">Batalkan tap terakhir</button>
+      <button id="preview">Cek hasil</button>
+      <button id="reset">Ulang dari awal</button>
+    </div>
+  </div>
+
+  <div class="card"><ol id="list"></ol></div>
+
+  <div class="card">
+    <textarea id="out" readonly aria-label="Hasil waktu"></textarea>
+    <div class="row"><button id="copy">Salin hasil</button><span id="copied" class="ok"></span></div>
+    <div class="note">Waktu dalam detik sejak awal lagu, tidak terpengaruh kecepatan putar. Tap tersimpan di browser ini, jadi aman kalau halaman tertutup.</div>
+  </div>
+</div>
+<script>
+{
+const LINES = ['bulan pun berganti','wengi tekan wengi','aku menanti','aku ngenteni','biarpun kita hilang','tak lagi bersama','tak lagi bercinta','berdua','iseh ono neng ati','ambumu sing wangi','ora iso lali','nganti saiki','abadi, (abadi)','(abadi,) abadi','untuk selamanya','selama-lamanya'];
+const $ = id => document.getElementById(id);
+const au = $('au'); let taps = []; let previewing = false;
+try{ taps = JSON.parse(localStorage.getItem('abadiTaps')||'[]'); }catch(e){ taps = []; }
+const save = () => { try{ localStorage.setItem('abadiTaps', JSON.stringify(taps)); }catch(e){} };
+const fmt = s => { const m = Math.floor(s/60); return m + ':' + (s%60).toFixed(2).padStart(5,'0'); };
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function render(){
+  const i = taps.length, done = i >= LINES.length;
+  let playIdx = -1;
+  if(previewing) for(let k=0;k<taps.length;k++) if(au.currentTime >= taps[k]) playIdx = k;
+  $('lyric').textContent = previewing ? (LINES[playIdx] || '…') : (done ? 'Selesai!' : LINES[i]);
+  $('after').textContent = previewing ? 'Mode cek: lirik muncul sesuai tap kamu' : (done ? 'Salin hasilnya di bawah' : (LINES[i+1] ? 'berikutnya: ' + LINES[i+1] : 'baris terakhir'));
+  $('hint').textContent = previewing ? 'Cek hasil' : (done ? '' : 'Tekan saat baris ini mulai dinyanyikan (' + (i+1) + '/' + LINES.length + ')');
+  $('tap').disabled = done || previewing;
+  $('undo').disabled = !taps.length;
+  $('list').innerHTML = LINES.map((l,k) => `<li class="${k<i?'done':''} ${k===i&&!previewing?'cur':''} ${k===playIdx?'play':''}"><span class="n">${k+1}</span><span class="t">${esc(l)}</span><span class="s">${taps[k]!=null?fmt(taps[k]):''}</span></li>`).join('');
+  $('out').value = taps.length ? 'abadi ' + taps.map(t => t.toFixed(2)).join(', ') : '';
+}
+function tap(){
+  if(previewing || taps.length >= LINES.length || !au.src) return;
+  if(au.paused){ au.play().catch(()=>{}); return; }
+  taps.push(au.currentTime); save(); render();
+}
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  au.src = URL.createObjectURL(f); $('fileTxt').textContent = f.name; au.playbackRate = Number($('rate').value);
+});
+$('rate').addEventListener('change', () => { au.playbackRate = Number($('rate').value); });
+au.addEventListener('ratechange', () => { if(Math.abs(au.playbackRate - Number($('rate').value)) > .01) au.playbackRate = Number($('rate').value); });
+$('jump').addEventListener('click', () => { if(!au.src) return; au.currentTime = 58; au.play().catch(()=>{}); });
+$('tap').addEventListener('click', tap);
+document.addEventListener('keydown', e => {
+  if(e.code === 'Space' && e.target.tagName !== 'SELECT' && !e.repeat){ e.preventDefault(); tap(); }
+});
+$('undo').addEventListener('click', () => {
+  const t = taps.pop(); save();
+  if(au.src && t != null){ au.currentTime = Math.max(0, (taps.length ? taps[taps.length-1] : t) - 1); }
+  render();
+});
+$('reset').addEventListener('click', () => { taps = []; save(); previewing = false; $('preview').textContent = 'Cek hasil'; render(); });
+$('preview').addEventListener('click', () => {
+  previewing = !previewing; $('preview').textContent = previewing ? 'Kembali menandai' : 'Cek hasil';
+  if(previewing && au.src && taps.length){ au.currentTime = Math.max(0, taps[0] - 3); au.play().catch(()=>{}); }
+  render();
+});
+au.addEventListener('timeupdate', () => { if(previewing) render(); });
+$('copy').addEventListener('click', () => {
+  navigator.clipboard.writeText($('out').value).then(() => { $('copied').textContent = 'Tersalin'; }, () => { $('out').select(); $('copied').textContent = 'Pilih teksnya lalu salin manual'; });
+});
+render();
+}
+</script>
+</body></html>
