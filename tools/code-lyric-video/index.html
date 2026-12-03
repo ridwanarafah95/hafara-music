@@ -2,13 +2,15 @@
 <html><head><meta charset="utf-8">
 <style>
   html,body{margin:0;background:#000;overflow:hidden;width:720px;height:1280px}
-  #scene{position:absolute;inset:0;perspective:1100px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0b0d12 0%,#030304 70%)}
+  #scene{position:absolute;inset:0;perspective:1100px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0b0d13 0%,#030304 70%)}
+  #bokeh{position:absolute;inset:0}
+  .dot{position:absolute;border-radius:50%}
   #plane{position:absolute;left:0;top:0;transform-origin:0 0;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;white-space:pre}
   .line{position:absolute;left:0;height:72px;line-height:72px}
   .num{position:absolute;width:90px;text-align:right;color:#3b4252;font-weight:400;font-size:30px}
   .git{position:absolute;left:112px;width:5px;height:72px;background:#2ea04366}
   .code{position:absolute;left:150px}
-  .band{position:absolute;left:-2000px;width:6000px;height:72px;background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(120,140,170,.07) 50%,rgba(255,255,255,.02));border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+  .band{position:absolute;left:-2000px;width:6000px;height:72px;background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(120,140,170,.08) 50%,rgba(255,255,255,.02));border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07)}
   .active .code{-webkit-box-reflect:below -18px linear-gradient(transparent 52%,rgba(255,255,255,.22))}
   .active .num{color:#c9d1d9;text-shadow:0 0 10px #ffffff66}
   .cursor{display:inline-block;width:6px;height:52px;vertical-align:-10px;margin-left:2px;border-radius:2px}
@@ -16,46 +18,101 @@
   #tabs .tab{display:inline-block;padding:10px 22px;background:#11141a;border-top:2px solid #e8a33d;color:#c9d1d9}
   #tabs .ts{display:inline-block;background:#2f74c0;color:#fff;font-size:16px;font-weight:700;padding:2px 5px;border-radius:3px;margin-right:12px;vertical-align:3px}
   #tabs .crumb{margin-top:18px;color:#6e7681}
-  #dof{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(ellipse 46% 26% at 52% 46%,transparent 35%,#000 100%)}
+  #dof{position:absolute;inset:0;pointer-events:none}
   #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 46%,transparent 40%,rgba(0,0,0,.85) 100%)}
+  #grain{position:absolute;inset:0;width:720px;height:1280px;opacity:.07;mix-blend-mode:screen;pointer-events:none}
+  #fade{position:absolute;inset:0;background:#000;pointer-events:none}
 </style></head>
 <body>
 <div id="scene">
+  <div id="bokeh"></div>
   <div id="plane">
-    <div id="tabs"><span class="tab"><span class="ts">TS</span>waitingForYou.ts</span><div class="crumb">src  ›  waitingForYou.ts  ›  ƒ waitingForYou</div></div>
+    <div id="tabs"><span class="tab"><span class="ts">TS</span>abadi.ts</span><div class="crumb">src  ›  lagu  ›  abadi.ts  ›  ƒ abadi</div></div>
     <div id="lines"></div>
   </div>
   <div id="dof"></div>
   <div id="vig"></div>
+  <canvas id="grain" width="360" height="640"></canvas>
+  <div id="fade"></div>
 </div>
 <script>
-const FPS = 30, TOTAL = 13;
-// Original demo lyrics, written as code. [text, start, end] in seconds.
-const SCRIPT = [
-  ['export async function waitingForYou() {', 0.3, 2.0],
-  ['  const night = await sky.getStars();', 2.3, 4.0],
-  ['  if (you.stillThere(night)) {', 4.3, 5.6],
-  ['    i.send(myLove).through(theRain);', 5.9, 7.6],
-  ['  }', 7.8, 7.9],
-  ['  return i.wait(forever);', 8.2, 9.5],
-  ['}', 9.8, 9.85],
-];
-const PULL_START = 10.2, PULL_END = 12.2;
+const FPS = 30, TOTAL = 67.5;
 const LH = 72, CODE_X = 150;
 
-const KW = new Set(['export','async','function','const','await','if','return','let','new']);
-const NAMED = {you:'#98e07b', i:'#ffcc4d', night:'#e8a3ff', sky:'#7ad7ff', myLove:'#ff6b81', theRain:'#8fb8ff', forever:'#ffb86b'};
+// ---- Lyrics as code. Each line: list of [text, start, end] segments (seconds). ----
+// Timed against the vocal track (separated with audio-separator).
+const SCRIPT = [
+  // Times are video seconds; video starts at 62.5 s into the song (reff of "Abadi").
+  [['export async function abadi() {', 0.4, 2.4]],
+  [['  while (bulan.pun.berganti) {', 3.2, 6.2]],          // bulan pun berganti
+  [['    wengi.tekan(', 6.5, 9.0], ['wengi);', 10.4, 12.3]],  // wengi tekan wengi
+  [['    aku.menanti();', 13.4, 17.1]],                     // aku menanti
+  [['    aku.ngenteni();', 17.4, 19.8]],                    // aku ngenteni
+  [['  }', 19.95, 20.0]],
+  [['', 20.05, 20.05]],
+  [['  biarpun(', 20.3, 21.5], ['kita.hilang)', 22.0, 25.1]], // biarpun kita hilang
+  [['    .takLagi(bersama)', 25.7, 28.1]],                  // tak lagi bersama
+  [['    .takLagi(bercinta)', 28.9, 30.9]],                 // tak lagi bercinta
+  [['    .berdua();', 31.1, 34.1]],                         // berdua
+  [['', 35.6, 35.6]],
+  [['  const ati = iseh.ono("neng ati");', 35.8, 38.7]],    // iseh ono neng ati
+  [['  ati.ambumu = "sing wangi";', 39.4, 42.1]],           // ambumu sing wangi
+  [['  ora.isoLali(', 42.5, 45.4], ['ngantiSaiki);', 45.8, 48.1]], // ora iso lali / nganti saiki
+  [['', 48.3, 48.3]],
+  [['  return abadi.', 49.4, 50.8], ['abadi(', 51.0, 52.4]],  // abadi, abadi
+  [['    untukSelamanya,', 52.9, 55.7]],                    // untuk selamanya
+  [['    selamaLamanya', 56.2, 59.0]],                      // selama-lamanya
+  [['  );', 61.2, 61.25]],
+  [['}', 61.5, 61.55]],
+];
+
+// ---- Camera shots. cut = hard cut, otherwise smooth move over `dur` seconds. ----
+const P = {
+  closeR: {rx:14, ry:-20, rz:-4, s:1.8, ax:380, ay:620, focus:1},
+  closeL: {rx:10, ry:20,  rz:3,  s:1.9, ax:420, ay:640, focus:1},
+  low:    {rx:-16,ry:-10, rz:2,  s:2.1, ax:390, ay:680, focus:1},
+  top:    {rx:26, ry:8,   rz:-6, s:1.85,ax:400, ay:600, focus:1},
+  macro:  {rx:8,  ry:-10, rz:-2, s:2.7, ax:420, ay:640, focus:1.3},
+  dutch:  {rx:12, ry:-26, rz:-9, s:2.0, ax:380, ay:640, focus:1},
+};
+const SHOTS = [
+  {t:0,    p:'closeR', cut:true},
+  {t:6.4,  p:'closeL', dur:0.9},
+  {t:13.2, p:'low',    cut:true},
+  {t:17.2, p:'dutch',  dur:0.7},
+  {t:19.9, wide:[0,5], s:0.62, rx:8, ry:-14, rz:-2, dur:0.8},
+  {t:21.6, p:'closeR', dur:0.45},               // whip back in
+  {t:25.5, p:'top',    cut:true},
+  {t:28.7, p:'macro',  cut:true},
+  {t:31.0, p:'closeL', dur:1.0},
+  {t:35.6, p:'low',    cut:true},
+  {t:39.2, p:'closeR', dur:0.8},
+  {t:42.3, p:'dutch',  cut:true},
+  {t:45.6, p:'top',    dur:0.8},
+  {t:48.2, wide:[7,14], s:0.6, rx:10, ry:16, rz:2, dur:0.9},
+  {t:49.2, p:'macro',  dur:0.35},
+  {t:52.7, p:'closeR', cut:true},
+  {t:56.0, p:'closeL', dur:2.5},
+  {t:61.8, wide:[0,20], s:0.42, rx:8, ry:-12, rz:-2, dur:2.8},
+];
+const PUNCH = [3.2, 50.8, 52.4, 59.0]; // beat drop, "abadi", "abadi", "selama-lamanya"
+const FADE_IN = 0.5, FADE_OUT = [66.0, 67.5];
+
+// ---- syntax colouring ----
+const KW = new Set(['export','async','function','const','await','if','return','let','new','while']);
+const NAMED = {aku:'#ffcc4d', bulan:'#e8f0ff', wengi:'#9db4ff', kita:'#98e07b', ati:'#ff6b81', abadi:'#ffd866',
+  bersama:'#5ee6d0', bercinta:'#ff79c6', ngantiSaiki:'#ffb86b', untukSelamanya:'#e8a3ff', selamaLamanya:'#e8a3ff', iseh:'#7ad7ff', ora:'#ff8a65'};
 const BR = ['#ffd700','#ff79c6','#33b5ff'];
 function tokenize(s){
   const out = []; let depth = 0;
   const re = /\s+|[A-Za-z_$][\w$]*|"[^"]*"|[(){}\[\]]|./g; let m;
   while((m = re.exec(s))){
     const t = m[0], prev = s[m.index-1], next = s[m.index+t.length];
-    let c = '#c9d1d9';
+    let c;
     if(/^\s+$/.test(t)) c = null;
     else if(KW.has(t)) c = '#c678ff';
     else if(/^[A-Za-z_$]/.test(t)){
-      if(NAMED[t] && next !== '(') c = NAMED[t];
+      if(NAMED[t] && next !== '(' && prev !== '.') c = NAMED[t];
       else if(next === '(') c = prev === '.' ? '#4fc1ff' : '#ffd866';
       else if(prev === '.') c = '#5ee6d0';
       else c = '#e6edf3';
@@ -68,71 +125,110 @@ function tokenize(s){
   }
   return out;
 }
-const LINES = SCRIPT.map(([t,a,b]) => {
-  const chars = tokenize(t);
-  const indent = t.match(/^\s*/)[0].length, n = t.length - indent;
-  const times = chars.map((_,k) => {
-    if(k < indent) return a;
-    const j = k - indent, u = n <= 1 ? 0 : j/(n-1);
-    const jitter = Math.sin(k*12.9898 + a*78.233)*0.35*(b-a)/n; // human-ish rhythm
-    return a + u*(b-a) + (j>0 && j<n-1 ? jitter : 0);
+const LINES = SCRIPT.map(segs => {
+  const text = segs.map(s => s[0]).join('');
+  const chars = tokenize(text), times = [];
+  let k = 0;
+  segs.forEach(([s,a,b], si) => {
+    const ind = si === 0 ? s.match(/^\s*/)[0].length : 0, n = s.length - ind;
+    for(let j=0;j<s.length;j++,k++){
+      if(j < ind){ times.push(a); continue; }
+      const q = j - ind, u = n <= 1 ? 0 : q/(n-1);
+      const jit = (q>0 && q<n-1) ? Math.sin(k*12.9898 + a*78.233)*0.35*(b-a)/n : 0;
+      times.push(a + u*(b-a) + jit);
+    }
   });
-  return {text:t, chars, times, a, b};
+  const indent = text.match(/^\s*/)[0].length;
+  return {text, chars, times, a: segs[0][1], b: segs[segs.length-1][2], indent};
 });
-window.getCharTimes = () => LINES.flatMap(L => L.times.slice(L.text.match(/^\s*/)[0].length));
+window.getCharTimes = () => LINES.flatMap(L => L.times.slice(L.indent));
 window.meta = {FPS, TOTAL};
 
-// measure char width
 const probe = document.createElement('span'); probe.style.cssText='font:700 40px "JetBrains Mono";position:absolute;visibility:hidden;white-space:pre';
 probe.textContent = 'x'.repeat(100); document.body.appendChild(probe);
-let CW = probe.getBoundingClientRect().width/100;
+let CW = 24;
 
 function state(t){
-  let line = 0, col = 0;
-  for(let i=0;i<LINES.length;i++){
-    const L = LINES[i]; if(t < L.a) break;
-    line = i; col = L.times.filter(x => x <= t).length;
-  }
+  let line = 0;
+  for(let i=0;i<LINES.length;i++){ if(t >= LINES[i].a) line = i; else break; }
+  const col = LINES[line].times.filter(x => x <= t).length;
   return {line, col};
 }
 const ease = x => x<0?0:x>1?1:x*x*(3-2*x);
+const easeIO = x => x<0?0:x>1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
 const lerp = (a,b,u) => a+(b-a)*u;
-function hexA(c,a){ return c + Math.round(a*255).toString(16).padStart(2,'0'); }
+const hexA = (c,a) => c + Math.round(a*255).toString(16).padStart(2,'0');
 
-// camera simulated deterministically from frame 0
-let cam = null, simFrame = -1;
-function camTarget(t){
-  const {line,col} = state(t);
-  return {x: CODE_X + col*CW - 40, y: line*LH + LH/2};
+// cursor follow, simulated from frame 0 so any frame renders identically; snaps on hard cuts
+let fol = null, simF = -1;
+const cutFrames = new Set(SHOTS.filter(s => s.cut).map(s => Math.round(s.t*FPS)));
+function followTarget(t){ const {line,col} = state(t); return {x: CODE_X + col*CW - 40, y: line*LH + LH/2}; }
+function stepFollow(f){
+  if(fol === null || f < simF){ fol = followTarget(0); simF = 0; }
+  while(simF < f){
+    simF++; const g = followTarget(simF/FPS);
+    if(cutFrames.has(simF)){ fol = {...g}; continue; }
+    fol.x += (g.x-fol.x)*0.2; fol.y += (g.y-fol.y)*0.1;
+  }
+  return fol;
 }
-function stepCam(f){
-  if(cam === null || f < simFrame){ const g = camTarget(0); cam = {x:g.x, y:g.y}; simFrame = 0; }
-  while(simFrame < f){ simFrame++; const g = camTarget(simFrame/FPS); cam.x += (g.x-cam.x)*0.16; cam.y += (g.y-cam.y)*0.1; }
-  return cam;
+function shotParams(sh, t, fo){
+  if(sh.wide){
+    const [a,b] = sh.wide, maxLen = Math.max(...LINES.slice(a,b+1).map(L => L.text.length));
+    return {rx:sh.rx, ry:sh.ry, rz:sh.rz, s:sh.s, ax:360, ay:600, focus:0.15,
+            cx: CODE_X - 60 + maxLen*CW/2, cy: (a+b+1)*LH/2};
+  }
+  const p = P[sh.p];
+  return {...p, cx: fo.x, cy: fo.y};
 }
+function camera(t, fo){
+  let i = 0; for(let k=0;k<SHOTS.length;k++) if(t >= SHOTS[k].t) i = k;
+  const cur = shotParams(SHOTS[i], t, fo);
+  if(i === 0 || SHOTS[i].cut){
+    const kick = Math.exp(-(t-SHOTS[i].t)*4); // cuts land with a small settle
+    return {...cur, s: cur.s*(1+0.07*kick), sinceCut: t-SHOTS[i].t};
+  }
+  const prev = shotParams(SHOTS[i-1], t, fo), u = easeIO((t-SHOTS[i].t)/SHOTS[i].dur);
+  const o = {}; for(const k in cur) o[k] = lerp(prev[k], cur[k], u);
+  o.moving = Math.sin(Math.PI*Math.min(1,Math.max(0,u))) * (SHOTS[i].dur < 0.6 ? 1 : 0.35);
+  return o;
+}
+
+// bokeh + grain
+const bokeh = document.getElementById('bokeh'), DOTS = [];
+let seed = 3; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+const PAL = ['#c678ff','#33b5ff','#ffd866','#ff6b81','#5ee6d0'];
+for(let k=0;k<28;k++){
+  const d = document.createElement('div'); d.className = 'dot';
+  const r = 6 + rnd()*30, c = PAL[k%PAL.length];
+  d.style.cssText += `width:${r*2}px;height:${r*2}px;background:radial-gradient(circle,${hexA(c,.5)},${hexA(c,0)} 70%);filter:blur(${2+rnd()*6}px)`;
+  bokeh.appendChild(d); DOTS.push({d, x:rnd()*900-90, y:rnd()*1400-60, z:0.2+rnd()*0.8, ph:rnd()*6.28, r});
+}
+const gctx = document.getElementById('grain').getContext('2d'), gimg = gctx.createImageData(360,640);
 
 const linesEl = document.getElementById('lines'), plane = document.getElementById('plane');
+const dof = document.getElementById('dof'), fadeEl = document.getElementById('fade');
 window.renderFrame = (f) => {
-  const t = f/FPS, {line, col} = state(t), c = stepCam(f);
-  const p = ease((t-PULL_START)/(PULL_END-PULL_START));
-  const blink = (t > LINES[line].b + 0.25 || t < LINES[0].a) ? (Math.floor(t*2.2)%2===0) : true;
+  const t = f/FPS, {line, col} = state(t), fo = stepFollow(f), cam = camera(t, fo);
+  const L0 = LINES[line];
+  const blink = (t > L0.b + 0.25) ? (Math.floor(t*2.2)%2===0) : true;
+  const focus = cam.focus;
   let html = '';
-  for(let i=0;i<LINES.length;i++){
-    const L = LINES[i]; if(t < L.a && i>0) break;
-    const shown = i < line ? L.chars.length : (i === line ? col : 0);
+  for(let i=0;i<=line;i++){
+    const L = LINES[i];
+    const shown = i < line ? L.chars.length : col;
     const d = Math.abs(i-line), active = i === line;
-    const blur = Math.min(d*1.8, 7)*(1-0.75*p), op = Math.max(0.35, 1-d*0.16*(1-p));
+    const blur = Math.min(d*1.8, 7)*focus, op = Math.max(0.35, 1-d*0.16*Math.min(1,focus));
     let code = '', run = '', runC = null;
-    const flush = () => { if(run){ code += runC ? `<span style="color:${runC};text-shadow:0 0 6px ${hexA(runC,.75)},0 0 22px ${hexA(runC,.35)}">${run.replace(/</g,'&lt;')}</span>` : run; run=''; } };
+    const flush = () => { if(run){ code += runC ? `<span style="color:${runC};text-shadow:0 0 6px ${hexA(runC,.75)},0 0 22px ${hexA(runC,.35)}">${run.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>` : run; run=''; } };
     for(let k=0;k<shown;k++){
       const [ch,cc] = L.chars[k];
-      const fresh = active && t - L.times[k] < 0.09;
-      if(fresh){ flush(); code += `<span style="color:#fff;text-shadow:0 0 10px ${cc||'#fff'},0 0 30px ${cc||'#fff'}">${ch}</span>`; continue; }
+      if(active && cc && t - L.times[k] < 0.09){ flush(); code += `<span style="color:#fff;text-shadow:0 0 10px ${cc},0 0 30px ${cc}">${ch.replace(/</g,'&lt;')}</span>`; continue; }
       if(cc !== runC){ flush(); runC = cc; } run += ch;
     }
     flush();
     if(active){
-      const cc = (L.chars[Math.max(0,col-1)]||[])[1] || '#ffd866';
+      let cc = '#ffd866'; for(let k=col-1;k>=0;k--) if(L.chars[k][1]){ cc = L.chars[k][1]; break; }
       code += `<span class="cursor" style="background:${blink?cc:'transparent'};box-shadow:0 0 12px ${blink?cc:'transparent'}"></span>`;
     }
     html += `<div class="line${active?' active':''}" style="top:${i*LH}px;filter:blur(${blur.toFixed(2)}px);opacity:${op}">`
@@ -141,15 +237,25 @@ window.renderFrame = (f) => {
   }
   linesEl.innerHTML = html;
 
-  // camera: follow cursor, gentle sway; then pull back to reveal the whole file
-  const sway = (a,w,ph) => a*Math.sin(t*w+ph);
-  const fullX = CODE_X + 18*CW, fullY = (LINES.length*LH)/2 - 20;
-  const cx = lerp(c.x, fullX, p), cy = lerp(c.y, fullY, p);
-  const s = lerp(1.75 + sway(.06,.6,0), 0.58, p);
-  const rx = lerp(14 + sway(2.5,.45,1), 8, p), ry = lerp(-20 + sway(5,.33,2), -12, p), rz = lerp(-4 + sway(1.5,.27,0), -2, p);
-  plane.style.transform = `translate(${lerp(380,370,p)}px, ${lerp(640,600,p)}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(${-cx}px, ${-cy}px)`;
-  const dof = document.getElementById('dof');
-  dof.style.backdropFilter = `blur(${lerp(7,3,p)}px)`;
+  const sw = (a,w,ph) => a*Math.sin(t*w+ph);
+  let s = cam.s*(1 + sw(.035,.6,0));
+  for(const tp of PUNCH) if(t >= tp) s *= 1 + 0.06*Math.exp(-(t-tp)*7);
+  plane.style.transform = `translate(${cam.ax}px, ${cam.ay}px) rotateX(${cam.rx + sw(2.2,.45,1)}deg) rotateY(${cam.ry + sw(4,.33,2)}deg) rotateZ(${cam.rz + sw(1.2,.27,0)}deg) scale(${s}) translate(${-cam.cx}px, ${-cam.cy}px)`;
+  plane.style.filter = cam.moving ? `blur(${(cam.moving*3).toFixed(2)}px)` : 'none'; // whip motion blur
+
+  const db = 2 + 5*Math.min(1,focus);
+  dof.style.backdropFilter = `blur(${db}px)`;
+  dof.style.webkitMaskImage = `radial-gradient(ellipse ${lerp(70,46,Math.min(1,focus))}% ${lerp(45,26,Math.min(1,focus))}% at 52% 47%,transparent 35%,#000 100%)`;
+
+  for(const o of DOTS){
+    const x = o.x - cam.cx*0.04*o.z + Math.sin(t*0.3+o.ph)*20, y = (o.y - t*12*o.z + 1500) % 1400 - 60;
+    o.d.style.transform = `translate(${x}px,${y}px)`; o.d.style.opacity = 0.25 + 0.25*Math.sin(t*0.8+o.ph);
+  }
+  let gs = f*9301 + 49297; const px = gimg.data;
+  for(let k=0;k<px.length;k+=4){ gs = (gs*16807) % 2147483647; const v = gs & 255; px[k]=px[k+1]=px[k+2]=v; px[k+3]=255; }
+  gctx.putImageData(gimg,0,0);
+
+  fadeEl.style.opacity = Math.max(1-ease(t/FADE_IN), ease((t-FADE_OUT[0])/(FADE_OUT[1]-FADE_OUT[0])));
 };
 document.fonts.ready.then(() => { CW = probe.getBoundingClientRect().width/100; window.ready = true; renderFrame(0); });
 </script>
