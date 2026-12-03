@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#000;overflow:hidden;width:720px;height:1280px}
+  #scene{position:absolute;inset:0;perspective:1100px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0b0d12 0%,#030304 70%)}
+  #plane{position:absolute;left:0;top:0;transform-origin:0 0;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:40px;white-space:pre}
+  .line{position:absolute;left:0;height:72px;line-height:72px}
+  .num{position:absolute;width:90px;text-align:right;color:#3b4252;font-weight:400;font-size:30px}
+  .git{position:absolute;left:112px;width:5px;height:72px;background:#2ea04366}
+  .code{position:absolute;left:150px}
+  .band{position:absolute;left:-2000px;width:6000px;height:72px;background:linear-gradient(90deg,rgba(255,255,255,.02),rgba(120,140,170,.07) 50%,rgba(255,255,255,.02));border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+  .active .code{-webkit-box-reflect:below -18px linear-gradient(transparent 52%,rgba(255,255,255,.22))}
+  .active .num{color:#c9d1d9;text-shadow:0 0 10px #ffffff66}
+  .cursor{display:inline-block;width:6px;height:52px;vertical-align:-10px;margin-left:2px;border-radius:2px}
+  #tabs{position:absolute;left:150px;top:-210px;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:26px;color:#7d8590}
+  #tabs .tab{display:inline-block;padding:10px 22px;background:#11141a;border-top:2px solid #e8a33d;color:#c9d1d9}
+  #tabs .ts{display:inline-block;background:#2f74c0;color:#fff;font-size:16px;font-weight:700;padding:2px 5px;border-radius:3px;margin-right:12px;vertical-align:3px}
+  #tabs .crumb{margin-top:18px;color:#6e7681}
+  #dof{position:absolute;inset:0;pointer-events:none;backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(ellipse 46% 26% at 52% 46%,transparent 35%,#000 100%)}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 46%,transparent 40%,rgba(0,0,0,.85) 100%)}
+</style></head>
+<body>
+<div id="scene">
+  <div id="plane">
+    <div id="tabs"><span class="tab"><span class="ts">TS</span>waitingForYou.ts</span><div class="crumb">src  ›  waitingForYou.ts  ›  ƒ waitingForYou</div></div>
+    <div id="lines"></div>
+  </div>
+  <div id="dof"></div>
+  <div id="vig"></div>
+</div>
+<script>
+const FPS = 30, TOTAL = 13;
+// Original demo lyrics, written as code. [text, start, end] in seconds.
+const SCRIPT = [
+  ['export async function waitingForYou() {', 0.3, 2.0],
+  ['  const night = await sky.getStars();', 2.3, 4.0],
+  ['  if (you.stillThere(night)) {', 4.3, 5.6],
+  ['    i.send(myLove).through(theRain);', 5.9, 7.6],
+  ['  }', 7.8, 7.9],
+  ['  return i.wait(forever);', 8.2, 9.5],
+  ['}', 9.8, 9.85],
+];
+const PULL_START = 10.2, PULL_END = 12.2;
+const LH = 72, CODE_X = 150;
+
+const KW = new Set(['export','async','function','const','await','if','return','let','new']);
+const NAMED = {you:'#98e07b', i:'#ffcc4d', night:'#e8a3ff', sky:'#7ad7ff', myLove:'#ff6b81', theRain:'#8fb8ff', forever:'#ffb86b'};
+const BR = ['#ffd700','#ff79c6','#33b5ff'];
+function tokenize(s){
+  const out = []; let depth = 0;
+  const re = /\s+|[A-Za-z_$][\w$]*|"[^"]*"|[(){}\[\]]|./g; let m;
+  while((m = re.exec(s))){
+    const t = m[0], prev = s[m.index-1], next = s[m.index+t.length];
+    let c = '#c9d1d9';
+    if(/^\s+$/.test(t)) c = null;
+    else if(KW.has(t)) c = '#c678ff';
+    else if(/^[A-Za-z_$]/.test(t)){
+      if(NAMED[t] && next !== '(') c = NAMED[t];
+      else if(next === '(') c = prev === '.' ? '#4fc1ff' : '#ffd866';
+      else if(prev === '.') c = '#5ee6d0';
+      else c = '#e6edf3';
+    }
+    else if(t[0] === '"') c = '#a5e075';
+    else if('({['.includes(t)){ c = BR[depth%3]; depth++; }
+    else if(')}]'.includes(t)){ depth = Math.max(0,depth-1); c = BR[depth%3]; }
+    else c = '#8b949e';
+    for(const ch of t) out.push([ch,c]);
+  }
+  return out;
+}
+const LINES = SCRIPT.map(([t,a,b]) => {
+  const chars = tokenize(t);
+  const indent = t.match(/^\s*/)[0].length, n = t.length - indent;
+  const times = chars.map((_,k) => {
+    if(k < indent) return a;
+    const j = k - indent, u = n <= 1 ? 0 : j/(n-1);
+    const jitter = Math.sin(k*12.9898 + a*78.233)*0.35*(b-a)/n; // human-ish rhythm
+    return a + u*(b-a) + (j>0 && j<n-1 ? jitter : 0);
+  });
+  return {text:t, chars, times, a, b};
+});
+window.getCharTimes = () => LINES.flatMap(L => L.times.slice(L.text.match(/^\s*/)[0].length));
+window.meta = {FPS, TOTAL};
+
+// measure char width
+const probe = document.createElement('span'); probe.style.cssText='font:700 40px "JetBrains Mono";position:absolute;visibility:hidden;white-space:pre';
+probe.textContent = 'x'.repeat(100); document.body.appendChild(probe);
+let CW = probe.getBoundingClientRect().width/100;
+
+function state(t){
+  let line = 0, col = 0;
+  for(let i=0;i<LINES.length;i++){
+    const L = LINES[i]; if(t < L.a) break;
+    line = i; col = L.times.filter(x => x <= t).length;
+  }
+  return {line, col};
+}
+const ease = x => x<0?0:x>1?1:x*x*(3-2*x);
+const lerp = (a,b,u) => a+(b-a)*u;
+function hexA(c,a){ return c + Math.round(a*255).toString(16).padStart(2,'0'); }
+
+// camera simulated deterministically from frame 0
+let cam = null, simFrame = -1;
+function camTarget(t){
+  const {line,col} = state(t);
+  return {x: CODE_X + col*CW - 40, y: line*LH + LH/2};
+}
+function stepCam(f){
+  if(cam === null || f < simFrame){ const g = camTarget(0); cam = {x:g.x, y:g.y}; simFrame = 0; }
+  while(simFrame < f){ simFrame++; const g = camTarget(simFrame/FPS); cam.x += (g.x-cam.x)*0.16; cam.y += (g.y-cam.y)*0.1; }
+  return cam;
+}
+
+const linesEl = document.getElementById('lines'), plane = document.getElementById('plane');
+window.renderFrame = (f) => {
+  const t = f/FPS, {line, col} = state(t), c = stepCam(f);
+  const p = ease((t-PULL_START)/(PULL_END-PULL_START));
+  const blink = (t > LINES[line].b + 0.25 || t < LINES[0].a) ? (Math.floor(t*2.2)%2===0) : true;
+  let html = '';
+  for(let i=0;i<LINES.length;i++){
+    const L = LINES[i]; if(t < L.a && i>0) break;
+    const shown = i < line ? L.chars.length : (i === line ? col : 0);
+    const d = Math.abs(i-line), active = i === line;
+    const blur = Math.min(d*1.8, 7)*(1-0.75*p), op = Math.max(0.35, 1-d*0.16*(1-p));
+    let code = '', run = '', runC = null;
+    const flush = () => { if(run){ code += runC ? `<span style="color:${runC};text-shadow:0 0 6px ${hexA(runC,.75)},0 0 22px ${hexA(runC,.35)}">${run.replace(/</g,'&lt;')}</span>` : run; run=''; } };
+    for(let k=0;k<shown;k++){
+      const [ch,cc] = L.chars[k];
+      const fresh = active && t - L.times[k] < 0.09;
+      if(fresh){ flush(); code += `<span style="color:#fff;text-shadow:0 0 10px ${cc||'#fff'},0 0 30px ${cc||'#fff'}">${ch}</span>`; continue; }
+      if(cc !== runC){ flush(); runC = cc; } run += ch;
+    }
+    flush();
+    if(active){
+      const cc = (L.chars[Math.max(0,col-1)]||[])[1] || '#ffd866';
+      code += `<span class="cursor" style="background:${blink?cc:'transparent'};box-shadow:0 0 12px ${blink?cc:'transparent'}"></span>`;
+    }
+    html += `<div class="line${active?' active':''}" style="top:${i*LH}px;filter:blur(${blur.toFixed(2)}px);opacity:${op}">`
+         + (active?'<div class="band"></div>':'')
+         + `<div class="num">${i+1}</div><div class="git"></div><div class="code">${code}</div></div>`;
+  }
+  linesEl.innerHTML = html;
+
+  // camera: follow cursor, gentle sway; then pull back to reveal the whole file
+  const sway = (a,w,ph) => a*Math.sin(t*w+ph);
+  const fullX = CODE_X + 18*CW, fullY = (LINES.length*LH)/2 - 20;
+  const cx = lerp(c.x, fullX, p), cy = lerp(c.y, fullY, p);
+  const s = lerp(1.75 + sway(.06,.6,0), 0.58, p);
+  const rx = lerp(14 + sway(2.5,.45,1), 8, p), ry = lerp(-20 + sway(5,.33,2), -12, p), rz = lerp(-4 + sway(1.5,.27,0), -2, p);
+  plane.style.transform = `translate(${lerp(380,370,p)}px, ${lerp(640,600,p)}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg) scale(${s}) translate(${-cx}px, ${-cy}px)`;
+  const dof = document.getElementById('dof');
+  dof.style.backdropFilter = `blur(${lerp(7,3,p)}px)`;
+};
+document.fonts.ready.then(() => { CW = probe.getBoundingClientRect().width/100; window.ready = true; renderFrame(0); });
+</script>
+</body></html>
