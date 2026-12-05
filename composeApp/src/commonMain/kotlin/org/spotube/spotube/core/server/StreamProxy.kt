@@ -72,6 +72,7 @@ internal class StreamProxy(
 
     companion object {
         private const val HOST = "127.0.0.1"
+        private const val MAX_UPSTREAM_RESUMES = 6
     }
 
     private val fileSystem = FileSystem.SYSTEM
@@ -354,7 +355,7 @@ internal class StreamProxy(
                             "headers=${response.headers.entries().joinToString { "${it.key}=${it.value}" }}"
                     }
                     if (response.status.value < 400) {
-                        respondWithUpstream(call, response, trackId, requestMethod)
+                        respondWithUpstream(call, response, trackId, requestMethod, currentUrl)
                         return@execute
                     }
 
@@ -369,7 +370,7 @@ internal class StreamProxy(
                             return@execute
                         }
                     }
-                    respondWithUpstream(call, response, trackId, requestMethod)
+                    respondWithUpstream(call, response, trackId, requestMethod, currentUrl)
                 }
             }.exceptionOrNull()
 
@@ -396,7 +397,8 @@ internal class StreamProxy(
         call: ApplicationCall,
         upstream: HttpResponse,
         trackId: String,
-        requestMethod: HttpMethod
+        requestMethod: HttpMethod,
+        sourceUrl: String
     ) {
         if (upstream.status.value >= 400 && isCachingEnabled()) {
             val cachedEntry = cacheManager.findCachedEntry(trackId)
@@ -471,17 +473,11 @@ internal class StreamProxy(
                     var completed = false
                     var totalBytes = 0L
                     try {
-                        val source = upstream.bodyAsChannel()
-                        val buffer = ByteArray(64 * 1024)
                         fileSystem.sink(cacheFile).buffer().use { sink ->
-                            while (true) {
-                                val read = source.readAvailable(buffer, 0, buffer.size)
-                                if (read < 0) break
-                                if (read == 0) continue
+                            totalBytes = pumpUpstream(upstream, sourceUrl, trackId, expectedLength) { buffer, read ->
                                 channel.writeFully(buffer, 0, read)
                                 channel.flush()
                                 sink.write(buffer, 0, read)
-                                totalBytes += read
                             }
                         }
                         completed = expectedLength == null || expectedLength == totalBytes
@@ -502,10 +498,88 @@ internal class StreamProxy(
                         }
                     }
                 } else {
-                    upstream.bodyAsChannel().copyTo(channel)
+                    pumpUpstream(upstream, sourceUrl, trackId, expectedLength) { buffer, read ->
+                        channel.writeFully(buffer, 0, read)
+                        channel.flush()
+                    }
                 }
             }
         })
+    }
+
+    /**
+     * Hafara: YouTube sometimes closes the connection in the middle of a song. Passing that short
+     * body on made the player fail with "unexpected end of stream" (and fail again at the same
+     * spot on every retry). Instead, reconnect from the next missing byte, up to 6 times, getting
+     * a fresh stream URL from the second attempt on. Returns the number of bytes delivered.
+     */
+    private suspend fun pumpUpstream(
+        first: HttpResponse,
+        sourceUrl: String,
+        trackId: String,
+        expectedLength: Long?,
+        onBytes: suspend (ByteArray, Int) -> Unit
+    ): Long {
+        val startOffset = if (first.status == HttpStatusCode.PartialContent) {
+            first.headers[HttpHeaders.ContentRange]
+                ?.substringAfter("bytes ", "")?.substringBefore('-')?.trim()?.toLongOrNull() ?: 0L
+        } else 0L
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+
+        // Reads one upstream body to its end; returns the upstream read error, if any.
+        suspend fun drain(response: HttpResponse): Throwable? {
+            val source = response.bodyAsChannel()
+            while (true) {
+                val read = try {
+                    source.readAvailable(buffer, 0, buffer.size)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    return e
+                }
+                if (read < 0) return null
+                if (read == 0) continue
+                onBytes(buffer, read)
+                total += read
+            }
+        }
+
+        var error = drain(first)
+        var url = sourceUrl
+        var resumes = 0
+        while (expectedLength != null && total < expectedLength && resumes < MAX_UPSTREAM_RESUMES) {
+            resumes++
+            logger.w(error) { "[Req] upstream for $trackId stopped at $total/$expectedLength bytes, resume #$resumes" }
+            delay(400L * resumes)
+            if (resumes > 1) {
+                runCatching { streamingUrlRepository.resolveStreamInfo(trackId, forceRefresh = true)?.url }
+                    .getOrNull()?.takeIf { it.isNotBlank() }?.let { url = it }
+            }
+            val from = startOffset + total
+            val to = startOffset + expectedLength - 1
+            error = try {
+                httpClient.prepareRequest(url) {
+                    method = HttpMethod.Get
+                    headers.append(HttpHeaders.Range, "bytes=$from-$to")
+                }.execute { response ->
+                    if (response.status == HttpStatusCode.PartialContent) {
+                        drain(response)
+                    } else {
+                        IOException("resume got HTTP ${response.status.value}")
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                e
+            }
+        }
+        if (expectedLength != null && total < expectedLength) {
+            throw error ?: IOException("upstream ended at $total/$expectedLength bytes")
+        }
+        if (expectedLength == null) error?.let { throw it }
+        return total
     }
 
     private fun rewriteHlsManifest(

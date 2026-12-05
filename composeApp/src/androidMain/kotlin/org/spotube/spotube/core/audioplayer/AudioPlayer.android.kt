@@ -74,6 +74,8 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
             true
         )
         .setHandleAudioBecomingNoisy(true)
+        // Hafara: keep CPU + Wi-Fi awake while playing, so streaming does not stall on a locked screen.
+        .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -145,10 +147,31 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
         }
     }
 
+    // Hafara: a dropped connection can leave ExoPlayer buffering forever without an error.
+    // If it is stuck for 20 s while it should play, reconnect at the same position.
+    private var stallJob: kotlinx.coroutines.Job? = null
+
+    private fun watchStall(playbackState: Int) {
+        stallJob?.cancel()
+        if (playbackState != Player.STATE_BUFFERING) return
+        stallJob = scope.launch {
+            delay(20_000L)
+            if (disposed || exoPlayer.playbackState != Player.STATE_BUFFERING || !exoPlayer.playWhenReady) {
+                return@launch
+            }
+            val index = exoPlayer.currentMediaItemIndex
+            val position = exoPlayer.currentPosition
+            Log.w("AudioPlayer", "Stuck buffering on item $index at ${position}ms, reconnecting")
+            exoPlayer.seekTo(index, position)
+            exoPlayer.prepare()
+        }
+    }
+
     init {
         exoPlayer.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) errorRetries = 0
+                watchStall(playbackState)
                 syncPlaybackState(playbackState)
             }
 
