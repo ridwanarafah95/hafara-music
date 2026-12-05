@@ -48,17 +48,21 @@ fun PlaylistCard(
     val scope = rememberCoroutineScope()
     val currentCollectionEntry by audioPlayerQueue.currentCollectionEntryFlow.collectAsStateWithLifecycle()
     val busyCollections by remotePlaybackController.busyCollections.collectAsStateWithLifecycle()
+    val hafaraPlayerState by org.koin.compose.koinInject<org.spotube.spotube.core.audioplayer.AudioPlayerInterface>()
+        .playerStateFlow.collectAsStateWithLifecycle()
+    val hafaraSoundOn = hafaraPlayerState == org.spotube.spotube.core.audioplayer.PlayerState.PLAYING ||
+        hafaraPlayerState == org.spotube.spotube.core.audioplayer.PlayerState.BUFFERING
 
     PlayableCard(
         title = playlist.title,
         subtitle = playlist.description,
         imageURL = playlist.thumbnails.firstOrNull()?.url,
-        isPlaying = currentCollectionEntry?.id == playlist.id,
+        isPlaying = currentCollectionEntry?.id == playlist.id && hafaraSoundOn,
         onClick = {
             navigationCommands.navigateTo(Routes.Playlist(playlist.id))
         },
         onPlay = {
-            if (audioPlayerQueue.isPlaylistPlaying(playlist.id)) return@PlayableCard
+            // Hafara: the helper resumes a stopped queue instead of ignoring the tap.
             remotePlaybackController.requestCollectionPlay(
                 RemoteCollectionType.Playlist,
                 playlist.id,

@@ -27,6 +27,7 @@ import org.spotube.spotube.modules.blacklist.BlacklistRepository
 import org.spotube.spotube.modules.playlist.PlaylistRepository
 import org.spotube.spotube.modules.saved_tracks.SavedTracksRepository
 import org.spotube.spotube.core.remote.RemoteCollectionType
+import org.koin.core.component.inject
 
 class CollectionPlaybackHelper(
     private val albumRepository: AlbumRepository,
@@ -34,9 +35,31 @@ class CollectionPlaybackHelper(
     private val savedTracksRepository: SavedTracksRepository,
     private val artistRepository: ArtistRepository,
     private val audioPlayerQueue: AudioPlayerQueue,
-    private val blacklistRepository: BlacklistRepository) {
+    private val blacklistRepository: BlacklistRepository) : org.koin.core.component.KoinComponent {
+    private val audioPlayer: org.spotube.spotube.core.audioplayer.AudioPlayerInterface by inject()
+
+    /**
+     * Hafara: the collection is already the queue. Only skip reloading when it is actually
+     * playing; a paused, stopped or failed player is started again on the current song.
+     */
+    private suspend fun resumeIfStopped(): Boolean {
+        val state = audioPlayer.playerStateFlow.value
+        if (state == org.spotube.spotube.core.audioplayer.PlayerState.PLAYING ||
+            state == org.spotube.spotube.core.audioplayer.PlayerState.BUFFERING) return true
+        val queue = audioPlayerQueue.getQueue()
+        val index = queue.indexOf(audioPlayerQueue.getCurrentQueueEntry())
+        if (index < 0) return false
+        if (state == org.spotube.spotube.core.audioplayer.PlayerState.PAUSED ||
+            state == org.spotube.spotube.core.audioplayer.PlayerState.READY) {
+            audioPlayer.play()
+        } else {
+            audioPlayerQueue.jumpTo(index, autoPlay = true)
+        }
+        return true
+    }
+
     suspend fun playAlbum(albumId: String, shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isAlbumPlaying(albumId)) return
+        if (!shuffle && audioPlayerQueue.isAlbumPlaying(albumId) && resumeIfStopped()) return
         val entries = fetchAllAlbumTracks(albumId).let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(
@@ -88,7 +111,7 @@ class CollectionPlaybackHelper(
     }
 
     suspend fun playPlaylist(playlistId: String, shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isPlaylistPlaying(playlistId)) return
+        if (!shuffle && audioPlayerQueue.isPlaylistPlaying(playlistId) && resumeIfStopped()) return
         val entries = fetchAllPlaylistTracks(playlistId).let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(
@@ -140,7 +163,7 @@ class CollectionPlaybackHelper(
     }
 
     suspend fun playSavedTracks(shuffle: Boolean = false) {
-        if (!shuffle && audioPlayerQueue.isSavedTracksPlaying()) return
+        if (!shuffle && audioPlayerQueue.isSavedTracksPlaying() && resumeIfStopped()) return
         val entries = fetchAllSavedTracks().let { if (shuffle) it.shuffled() else it }
         if (entries.isNotEmpty()) {
             audioPlayerQueue.load(

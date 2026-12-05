@@ -65,6 +65,11 @@ val serializersConfig = SavedStateConfiguration {
             subclass(Routes.Jam::class, Routes.Jam.serializer())
             subclass(Routes.Welcome::class, Routes.Welcome.serializer())
             subclass(Routes.LocalFolder::class, Routes.LocalFolder.serializer())
+            // Hafara: these were missing, so leaving the app on these screens crashed on save.
+            subclass(Routes.SavedTracks::class, Routes.SavedTracks.serializer())
+            subclass(Routes.Lyrics::class, Routes.Lyrics.serializer())
+            subclass(Routes.RemoteControl::class, Routes.RemoteControl.serializer())
+            subclass(Routes.JamSettings::class, Routes.JamSettings.serializer())
         }
     }
 }

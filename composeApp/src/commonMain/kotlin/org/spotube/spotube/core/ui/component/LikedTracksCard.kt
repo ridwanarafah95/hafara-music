@@ -80,7 +80,12 @@ fun LikedTracksCard(
 ) {
     val currentCollectionEntry by audioPlayerQueue.currentCollectionEntryFlow.collectAsStateWithLifecycle()
     val busyCollections by remotePlaybackController.busyCollections.collectAsStateWithLifecycle()
-    val isPlaying = currentCollectionEntry is QueueCollectionEntry.SavedTracks
+    // Hafara: show "pause" only while sound is actually coming out, not for a stopped queue.
+    val hafaraPlayerState by org.koin.compose.koinInject<org.spotube.spotube.core.audioplayer.AudioPlayerInterface>()
+        .playerStateFlow.collectAsStateWithLifecycle()
+    val isPlaying = currentCollectionEntry is QueueCollectionEntry.SavedTracks &&
+        (hafaraPlayerState == org.spotube.spotube.core.audioplayer.PlayerState.PLAYING ||
+            hafaraPlayerState == org.spotube.spotube.core.audioplayer.PlayerState.BUFFERING)
     val title = stringResource(Res.string.media_liked_tracks)
     val playLoading = CollectionPlaybackKey(
         RemoteCollectionType.SavedTracks, SAVED_TRACKS_COLLECTION_ID, PlaybackDestinationAction.Play
