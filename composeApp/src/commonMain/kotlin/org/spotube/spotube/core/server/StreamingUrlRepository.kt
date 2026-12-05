@@ -195,11 +195,14 @@ class StreamingUrlRepository(
 
         if (source != null) {
             logger.d { "Attempting stream resolution for track $trackId using cached source" }
+            // Hafara: bounded, so a stalled network never leaves the player loading forever.
             val stream = runCatching {
-                audioPlugin.use {
-                    audioAPI.getStreamsOfAudioSource(source)
-                        .firstOrNull()
-                }
+                withTimeoutOrNull(SOURCE_RESOLVE_TIMEOUT) {
+                    audioPlugin.use {
+                        audioAPI.getStreamsOfAudioSource(source)
+                            .firstOrNull()
+                    }
+                }.also { if (it == null) logger.w { "[Resolve $trackId] matched source timed out or empty" } }
             }.getOrElse { throwable ->
                 logger.w(throwable) { "Failed to resolve audio stream for track $trackId using matched source" }
                 null
@@ -222,8 +225,13 @@ class StreamingUrlRepository(
 
         logger.d { "Attempting stream resolution for track $trackId using track lookup" }
         val sources = runCatching {
-            audioPlugin.use {
-                audioAPI.getStreamsByTrack(track)
+            withTimeoutOrNull(TRACK_LOOKUP_TIMEOUT) {
+                audioPlugin.use {
+                    audioAPI.getStreamsByTrack(track)
+                }
+            } ?: run {
+                logger.w { "[Resolve $trackId] track lookup timed out after $TRACK_LOOKUP_TIMEOUT" }
+                return null
             }
         }.getOrElse { throwable ->
             logger.w(throwable) { "Failed to resolve audio stream for track $trackId" }
@@ -248,8 +256,10 @@ class StreamingUrlRepository(
 
                         is AudioSource.Basic -> {
                             matchedTracksRepository.saveTrackSource(track, src, audioPlugin.pluginId)
-                            audioAPI.getStreamsOfAudioSource(src)
-                                .firstOrNull()
+                            withTimeoutOrNull(SOURCE_RESOLVE_TIMEOUT) {
+                                audioAPI.getStreamsOfAudioSource(src)
+                                    .firstOrNull()
+                            }
                         }
                     }
                 }
@@ -417,6 +427,10 @@ class StreamingUrlRepository(
  * resolved against the YouTube origin; progressive URLs are returned unchanged.
  */
 private val AUDIO_PLUGIN_LOAD_TIMEOUT = 30.seconds
+
+// Hafara: upper bounds for the audio plugin's network work (YouTube search / stream lookup).
+private val TRACK_LOOKUP_TIMEOUT = 25.seconds
+private val SOURCE_RESOLVE_TIMEOUT = 15.seconds
 
 internal fun normalizeManifestUrl(url: String, protocol: StreamProtocol): String {
     if (url.startsWith("http")) return url

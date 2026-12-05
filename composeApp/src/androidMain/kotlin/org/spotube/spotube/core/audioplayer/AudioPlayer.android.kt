@@ -117,9 +117,38 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
     /** Hafara: fade multiplier for the song-to-song fade (1 = none). */
     private var fadeFactor = 1f
 
+    // Hafara: ExoPlayer stops for good after an error (signal drop, slow YouTube lookup), which
+    // looked like endless loading. Retry the same song twice (keeping the position), then skip.
+    private var errorRetries = 0
+    private var errorItemIndex = -1
+
+    private fun recoverFromError(error: PlaybackException) {
+        if (disposed) return
+        val index = exoPlayer.currentMediaItemIndex
+        if (index != errorItemIndex) {
+            errorItemIndex = index
+            errorRetries = 0
+        }
+        Log.w("AudioPlayer", "Playback error on item $index (retry $errorRetries): ${error.errorCodeName}")
+        scope.launch {
+            if (errorRetries < 2) {
+                errorRetries++
+                delay(1500L * errorRetries)
+                if (disposed) return@launch
+                exoPlayer.prepare()
+            } else if (exoPlayer.hasNextMediaItem()) {
+                errorRetries = 0
+                errorItemIndex = -1
+                exoPlayer.seekToNextMediaItem()
+                exoPlayer.prepare()
+            }
+        }
+    }
+
     init {
         exoPlayer.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) errorRetries = 0
                 syncPlaybackState(playbackState)
             }
 
@@ -133,6 +162,7 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
 
             override fun onPlayerError(error: PlaybackException) {
                 _error.tryEmit(error)
+                recoverFromError(error)
             }
 
             override fun onRepeatModeChanged(repeatMode: Int) {
