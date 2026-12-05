@@ -44,17 +44,14 @@ class CollectionPlaybackHelper(
      */
     private suspend fun resumeIfStopped(): Boolean {
         val state = audioPlayer.playerStateFlow.value
-        if (state == org.spotube.spotube.core.audioplayer.PlayerState.PLAYING ||
-            state == org.spotube.spotube.core.audioplayer.PlayerState.BUFFERING) return true
+        if (state == org.spotube.spotube.core.audioplayer.PlayerState.PLAYING) return true
+        // Stuck loading: reload the whole collection instead of ignoring the tap.
+        if (state == org.spotube.spotube.core.audioplayer.PlayerState.BUFFERING) return false
         val queue = audioPlayerQueue.getQueue()
         val index = queue.indexOf(audioPlayerQueue.getCurrentQueueEntry())
         if (index < 0) return false
-        if (state == org.spotube.spotube.core.audioplayer.PlayerState.PAUSED ||
-            state == org.spotube.spotube.core.audioplayer.PlayerState.READY) {
-            audioPlayer.play()
-        } else {
-            audioPlayerQueue.jumpTo(index, autoPlay = true)
-        }
+        // play() re-prepares a failed (idle) player and restarts a finished one.
+        audioPlayer.play()
         return true
     }
 
@@ -307,13 +304,27 @@ class CollectionPlaybackHelper(
         mapNotNull { (it as? QueueEntry.StreamingTrack)?.track }
 
     private suspend fun fetchAllSavedTracks(): List<QueueEntry> {
+        // Hafara: the Spotify plugin can fail (or repeat itself) on the page after the last one.
+        // That used to throw away every song and Play did nothing. Keep the pages that loaded,
+        // stop at a failing, empty or repeated page, and never loop more than 100 pages.
         val allTracks = mutableListOf<MetadataTrack>()
+        val seenIds = mutableSetOf<String>()
         var pagination = savedTracksRepository.getSavedTracks()
-        pagination?.items?.let { allTracks.addAll(it) }
+        pagination?.items?.forEach { if (seenIds.add(it.id)) allTracks.add(it) }
 
-        while (pagination?.nextPagination != null) {
-            pagination = savedTracksRepository.getSavedTracks(pagination.nextPagination)
-            pagination?.items?.let { allTracks.addAll(it) }
+        var pages = 1
+        while (pagination?.nextPagination != null && pages < 100) {
+            pages++
+            pagination = try {
+                savedTracksRepository.getSavedTracks(pagination.nextPagination)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                null
+            }
+            val fresh = pagination?.items.orEmpty().filter { seenIds.add(it.id) }
+            if (fresh.isEmpty()) break
+            allTracks.addAll(fresh)
         }
 
         val blacklistedTrackIds = blacklistRepository.getTracksSnapshot().map { it.id }.toSet()

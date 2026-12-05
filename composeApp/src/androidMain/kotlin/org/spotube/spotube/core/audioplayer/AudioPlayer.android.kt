@@ -319,6 +319,12 @@ actual class AudioPlayer actual constructor(context: Any) : AudioPlayerInterface
     actual override suspend fun play() {
         withContext(Dispatchers.Main) {
             ensureServiceStarted()
+            // Hafara: after an error ExoPlayer sits in IDLE and ignores play(); prepare it again.
+            // At the end of the queue, start the current song over instead of doing nothing.
+            when (exoPlayer.playbackState) {
+                Player.STATE_IDLE -> if (exoPlayer.mediaItemCount > 0) exoPlayer.prepare()
+                Player.STATE_ENDED -> exoPlayer.seekTo(exoPlayer.currentMediaItemIndex, 0L)
+            }
             exoPlayer.play()
         }
     }
