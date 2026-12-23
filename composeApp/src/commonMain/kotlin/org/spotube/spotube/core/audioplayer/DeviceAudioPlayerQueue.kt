@@ -33,8 +33,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.withTimeoutOrNull
+import org.spotube.spotube.core.server.LocalServer
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -552,8 +555,14 @@ class DeviceAudioPlayerQueue(
     }
 
     private suspend fun buildStreamingUrl(trackId: String, protocol: StreamProtocol): String {
-        val port: Int =
-            settingsProvider.settingsState.mapNotNull { it?.playbackProxyServerPort }.first()
+        // Hafara: use the port the proxy really bound to. When the configured port is taken by
+        // another app the proxy falls back to a free one, and URLs built from the setting hit
+        // that other app instead (HTTP 404 on every song).
+        val boundPort = runCatching {
+            withTimeoutOrNull(5_000) { get<LocalServer>().port.filterNotNull().first() }
+        }.getOrNull()
+        val port: Int = boundPort
+            ?: settingsProvider.settingsState.mapNotNull { it?.playbackProxyServerPort }.first()
         val baseUrl = "http://127.0.0.1:$port"
         return when (protocol) {
             StreamProtocol.HLS, StreamProtocol.DASH -> "${baseUrl.trimEnd('/')}/manifest/$trackId"

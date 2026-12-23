@@ -374,7 +374,7 @@ class PluginManager(
         // v8 = Spotify plugin with login that also accepts email-code redirects.
         // v4 = Spotify plugin 1.1.2 (Hafara build: only tolerates null artist biography).
         // v5 = + Liked Songs read via fetchLibraryTracks. v6 = accepts me.library.tracks shape.
-        val marker = pluginsDir / ".hafara-bundled-v12".toPath()
+        val marker = pluginsDir / ".hafara-bundled-v13".toPath()
         if (FileSystem.SYSTEM.exists(marker)) return
         val before = state.filterIsInstance<PluginManagerStates.Data>().first()
         val metadataPlugins = before.plugins.filter { !it.isBuiltIn && PluginAbility.METADATA in it.abilities }

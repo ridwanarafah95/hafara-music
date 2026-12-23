@@ -662,8 +662,11 @@ class MediaBrowseHelper(
     }
 
     private suspend fun buildStreamingUrl(trackId: String): String? {
-        val settings = settingsRepository.userSettings.first()
-        val port = settings.playbackProxyServerPort
+        // Hafara: prefer the port the proxy actually bound to (see DeviceAudioPlayerQueue).
+        val port = runCatching {
+            org.koin.core.context.GlobalContext.get()
+                .get<org.spotube.spotube.core.server.LocalServer>().port.value
+        }.getOrNull() ?: settingsRepository.userSettings.first().playbackProxyServerPort
         if (port == 0) return null
         return "http://127.0.0.1:$port/stream/$trackId"
     }
