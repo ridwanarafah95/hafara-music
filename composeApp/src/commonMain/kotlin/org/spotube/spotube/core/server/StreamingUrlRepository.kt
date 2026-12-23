@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -118,12 +119,20 @@ class StreamingUrlRepository(
         trackId: String,
         forceRefresh: Boolean = false
     ): StreamInfo? {
-        val queueEntry = audioPlayerQueue.queueFlow.value.firstOrNull {
-            it is QueueEntry.StreamingTrack && it.track.id == trackId
+        fun List<QueueEntry>.entryFor(id: String) = firstOrNull {
+            it is QueueEntry.StreamingTrack && it.track.id == id
         } as QueueEntry.StreamingTrack?
 
+        // Hafara: at startup the player asks for the restored track before the saved queue is
+        // loaded; answering 404 right away made the first song fail. Wait for the queue instead.
+        val queueEntry = audioPlayerQueue.queueFlow.value.entryFor(trackId)
+            ?: withTimeoutOrNull(QUEUE_RESTORE_TIMEOUT) {
+                logger.i { "[Resolve $trackId] not in queue yet, waiting for the queue to load" }
+                audioPlayerQueue.queueFlow.mapNotNull { it.entryFor(trackId) }.first()
+            }
+
         if (queueEntry == null) {
-            logger.v { "Track $trackId is not present in current queue" }
+            logger.w { "Track $trackId is not present in current queue" }
             return null
         }
         return resolveStreamInfo(queueEntry.track, forceRefresh)
@@ -427,6 +436,7 @@ class StreamingUrlRepository(
  * resolved against the YouTube origin; progressive URLs are returned unchanged.
  */
 private val AUDIO_PLUGIN_LOAD_TIMEOUT = 30.seconds
+private val QUEUE_RESTORE_TIMEOUT = 10.seconds
 
 // Hafara: upper bounds for the audio plugin's network work (YouTube search / stream lookup).
 private val TRACK_LOOKUP_TIMEOUT = 25.seconds
